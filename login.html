@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIGUIDE AI — Login</title>
+  <style>
+    :root {
+      --primary: #0E7C66;
+      --primary-dark: #0A5E4D;
+      --primary-tint: #E6F4F1;
+      --bg: #F7F9FB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #52606D;
+      --border: #E4E7EB;
+      --danger-bg: #FEE2E2;
+      --danger-text: #B91C1C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+      background: #E9EEF2;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 18px 20px 28px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .lang-pill {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(16, 24, 40, 0.06);
+    }
+    .alert {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .alert.show { display: block; }
+    .field {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--text);
+      background: #FFFFFF;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 6px 16px rgba(14, 124, 102, 0.2);
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .footer-link {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .footer-link a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="header">
+      <a href="welcome.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span data-i18n="back">Back</span>
+      </a>
+      <div class="lang-pill">
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang-btn="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </div>
+
+    <div class="brand-mini">
+      <div class="brand-badge">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M12 8v8"/><path d="M8 12h8"/>
+        </svg>
+      </div>
+      <strong style="color:#0E7C66;letter-spacing:0.4px;" data-i18n="appName">MEDIGUIDE AI</strong>
+    </div>
+
+    <h1 data-i18n="heading">Welcome Back</h1>
+    <p class="subtitle" data-i18n="subtitle">Sign in to access your medicines and reminders.</p>
+
+    <div class="card">
+      <div id="errorBox" class="alert" role="alert"></div>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="email" data-i18n="emailLabel">Email Address</label>
+          <input id="email" type="email" autocomplete="email" data-i18n-ph="emailPh" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="password" data-i18n="passLabel">Password</label>
+          <input id="password" type="password" autocomplete="current-password" data-i18n-ph="passPh" placeholder="Minimum 6 characters" />
+        </div>
+        <button type="submit" class="btn-primary" data-i18n="submitBtn">Login</button>
+      </form>
+    </div>
+
+    <p class="footer-link">
+      <span data-i18n="noAccount">New to MEDIGUIDE AI?</span>
+      <a href="register.html" data-i18n="registerLink">Register here</a>
+    </p>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        pageTitle: "MEDIGUIDE AI — Login",
+        appName: "MEDIGUIDE AI",
+        back: "Back",
+        heading: "Welcome Back",
+        subtitle: "Sign in to access your medicines and reminders.",
+        emailLabel: "Email Address",
+        emailPh: "you@example.com",
+        passLabel: "Password",
+        passPh: "Minimum 6 characters",
+        submitBtn: "Login",
+        noAccount: "New to MEDIGUIDE AI?",
+        registerLink: "Register here",
+        errEmail: "Please enter a valid email address.",
+        errPass: "Password must be at least 6 characters.",
+        errMismatch: "Incorrect password for this registered email."
+      },
+      hi: {
+        pageTitle: "MEDIGUIDE AI — लॉग इन",
+        appName: "MEDIGUIDE AI",
+        back: "वापस",
+        heading: "वापसी पर स्वागत है",
+        subtitle: "अपनी दवाइयों और रिमाइंडर तक पहुंचने के लिए साइन इन करें।",
+        emailLabel: "ईमेल पता",
+        emailPh: "you@example.com",
+        passLabel: "पासवर्ड",
+        passPh: "कम से कम 6 अक्षर",
+        submitBtn: "लॉग इन करें",
+        noAccount: "MEDIGUIDE AI पर नए हैं?",
+        registerLink: "यहाँ पंजीकरण करें",
+        errEmail: "कृपया एक मान्य ईमेल पता दर्ज करें।",
+        errPass: "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।",
+        errMismatch: "इस पंजीकृत ईमेल के लिए पासवर्ड गलत है।"
+      },
+      te: {
+        pageTitle: "MEDIGUIDE AI — లాగిన్",
+        appName: "MEDIGUIDE AI",
+        back: "వెనుకకు",
+        heading: "తిరిగి స్వాగతం",
+        subtitle: "మీ మందులు మరియు రిమైండర్‌లను చూడటానికి సైన్ ఇన్ చేయండి.",
+        emailLabel: "ఇమెయిల్ చిరునామా",
+        emailPh: "you@example.com",
+        passLabel: "పాస్‌వర్డ్",
+        passPh: "కనీసం 6 అక్షరాలు",
+        submitBtn: "లాగిన్",
+        noAccount: "MEDIGUIDE AI లో కొత్తవారా?",
+        registerLink: "ఇక్కడ నమోదు చేసుకోండి",
+        errEmail: "దయచేసి సరైన ఇమెయిల్ చిరునామాను నమోదు చేయండి.",
+        errPass: "పాస్‌వర్డ్ కనీసం 6 అక్షరాలు ఉండాలి.",
+        errMismatch: "ఈ నమోదైన ఇమెయిల్‌కు పాస్‌వర్డ్ తప్పుగా ఉంది."
+      }
+    };
+
+    let lastErrorKey = "";
+
+    function getLang() {
+      const saved = localStorage.getItem("lang");
+      return I18N[saved] ? saved : "en";
+    }
+
+    function setLang(code) {
+      if (!I18N[code]) return;
+      localStorage.setItem("lang", code);
+      applyLang();
+    }
+
+    function showError(key) {
+      lastErrorKey = key;
+      const box = document.getElementById("errorBox");
+      if (!key) {
+        box.classList.remove("show");
+        box.textContent = "";
+        return;
+      }
+      const dict = I18N[getLang()];
+      box.textContent = dict[key] || "";
+      box.classList.add("show");
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-ph");
+        if (dict[key] !== undefined) el.placeholder = dict[key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+      if (lastErrorKey) showError(lastErrorKey);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      if (!emailOk) {
+        showError("errEmail");
+        return;
+      }
+      if (password.length < 6) {
+        showError("errPass");
+        return;
+      }
+
+      let existingUser = null;
+      try {
+        existingUser = JSON.parse(localStorage.getItem("registeredUser") || "null");
+      } catch (err) {
+        existingUser = null;
+      }
+
+      if (existingUser && existingUser.email === email && existingUser.password && existingUser.password !== password) {
+        showError("errMismatch");
+        return;
+      }
+
+      const nameFromEmail = email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+      const userObj = {
+        name: existingUser && existingUser.email === email && existingUser.name ? existingUser.name : nameFromEmail,
+        email: email,
+        loggedInAt: new Date().toISOString()
+      };
+      localStorage.setItem("user", JSON.stringify(userObj));
+      showError("");
+      window.location.href = "home.html";
+    });
+
+    document.addEventListener("DOMContentLoaded", applyLang);
+  </script>
+</body>
+</html>
