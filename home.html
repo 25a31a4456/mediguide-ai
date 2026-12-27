@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIGUIDE AI — Home</title>
+  <style>
+    :root {
+      --primary: #0E7C66;
+      --primary-dark: #0A5E4D;
+      --primary-tint: #E6F4F1;
+      --bg: #F7F9FB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #52606D;
+      --border: #E4E7EB;
+      --success-bg: #DCFCE7;
+      --success-text: #166534;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+      background: #E9EEF2;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 18px 16px 92px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+      position: relative;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+    .greeting-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+    .greeting-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+    }
+    .greeting-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .lang-pill {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .search-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 6px 6px 6px 14px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14.5px;
+      color: var(--text);
+      background: transparent;
+    }
+    .search-submit {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .disease-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: var(--primary-tint);
+      color: var(--primary);
+      border: 1px solid #C6E7DF;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .disease-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .tile {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 15px 14px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid transparent;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+    .tile:active { transform: scale(0.98); }
+    .tile:hover { border-color: #C6E7DF; }
+    .tile-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary-tint);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tile-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .tile-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+      margin-bottom: 18px;
+    }
+    .rem-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .rem-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .rem-item:first-child { padding-top: 0; }
+    .rem-info { flex: 1; min-width: 0; }
+    .rem-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .rem-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .take-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .take-btn.taken {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .empty-msg {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      padding: 10px 0;
+    }
+    .tip-card {
+      background: linear-gradient(135deg, #0E7C66 0%, #0A5E4D 100%);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(14, 124, 102, 0.2);
+    }
+    .tip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .tip-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .tip-refresh {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tip-body {
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 20;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+    .nav-item.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="greeting-wrap">
+        <span class="greeting-sub" data-i18n="appName">MEDIGUIDE AI</span>
+        <h1 class="greeting-name"><span data-i18n="hello">Hello</span>, <span id="userName">Guest</span></h1>
+      </div>
+      <div class="lang-pill">
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang-btn="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </header>
+
+    <form id="medSearchForm" class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7B8794" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="medQuery" type="text" data-i18n-ph="searchPh" placeholder="Search medicines (e.g. Dolo, Azithral)..." />
+      <button type="submit" class="search-submit" data-i18n="searchBtn">Search</button>
+    </form>
+
+    <a href="disease-search.html" class="disease-btn">
+      <div class="disease-btn-left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+        <span data-i18n="diseaseBtn">Search Conditions &amp; Diseases</span>
+      </div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+
+    <div class="section-title">
+      <span data-i18n="quickActions">Quick Actions</span>
+    </div>
+    <div class="tiles-grid">
+      <a href="scanner.html" class="tile">
+        <div class="tile-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        </div>
+        <div>
+          <div class="tile-title" data-i18n="tileScanMed">Scan Medicine</div>
+          <div class="tile-sub" data-i18n="tileScanMedSub">Identify strip or pack</div>
+        </div>
+      </a>
+      <a href="prescription-scanner.html" class="tile">
+        <div class="tile-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div>
+          <div class="tile-title" data-i18n="tileScanRx">Scan Prescription</div>
+          <div class="tile-sub" data-i18n="tileScanRxSub">Extract dose schedule</div>
+        </div>
+      </a>
+      <a href="chat.html" class="tile">
+        <div class="tile-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div>
+          <div class="tile-title" data-i18n="tileChat">AI Chat</div>
+          <div class="tile-sub" data-i18n="tileChatSub">Ask health questions</div>
+        </div>
+      </a>
+      <a href="reminders.html" class="tile">
+        <div class="tile-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div>
+          <div class="tile-title" data-i18n="tileReminders">Reminders</div>
+          <div class="tile-sub" data-i18n="tileRemindersSub">Manage daily doses</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="section-title">
+      <span data-i18n="todayReminders">Today's Reminders</span>
+      <a href="reminders.html" class="section-link" data-i18n="viewAll">View All</a>
+    </div>
+    <div id="remindersList" class="card"></div>
+
+    <div class="tip-card">
+      <div class="tip-head">
+        <span class="tip-badge" data-i18n="tipTitle">Daily Health Tip</span>
+        <button type="button" class="tip-refresh" onclick="nextTip()" data-i18n="nextTip">Another Tip</button>
+      </div>
+      <p id="tipBody" class="tip-body" data-i18n="tip_0"></p>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Bottom Navigation">
+      <a href="home.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navHome">Home</span>
+      </a>
+      <a href="medicine-search.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+        <span data-i18n="navMeds">Medicines</span>
+      </a>
+      <a href="chat.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="navChat">AI Chat</span>
+      </a>
+      <a href="reminders.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span data-i18n="navReminders">Reminders</span>
+      </a>
+      <a href="profile.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="navProfile">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        pageTitle: "MEDIGUIDE AI — Home",
+        appName: "MEDIGUIDE AI",
+        hello: "Hello",
+        guestName: "Friend",
+        searchPh: "Search medicines (e.g. Dolo, Azithral)...",
+        searchBtn: "Search",
+        diseaseBtn: "Search Conditions & Diseases",
+        quickActions: "Quick Actions",
+        tileScanMed: "Scan Medicine",
+        tileScanMedSub: "Identify strip or pack",
+        tileScanRx: "Scan Prescription",
+        tileScanRxSub: "Extract dose schedule",
+        tileChat: "AI Chat",
+        tileChatSub: "Ask health questions",
+        tileReminders: "Reminders",
+        tileRemindersSub: "Manage daily doses",
+        todayReminders: "Today's Reminders",
+        viewAll: "View All",
+        markTaken: "Mark Taken",
+        taken: "Taken",
+        noReminders: "No reminders scheduled for today.",
+        tipTitle: "Daily Health Tip",
+        nextTip: "Another Tip",
+        tip_0: "Take antibiotics exactly for the full prescribed duration, even if you feel better earlier.",
+        tip_1: "Always drink a full glass of water with oral tablets unless your doctor advises otherwise.",
+        tip_2: "Check the expiry date and active ingredient before taking any over-the-counter medicine.",
+        tip_3: "Store medicines in a cool, dry place away from direct sunlight and moisture.",
+        tip_4: "Keep an updated list of your regular medicines and allergies to share during doctor visits.",
+        freq_once: "Once Daily",
+        freq_twice: "Twice Daily",
+        freq_thrice: "Three Times Daily",
+        freq_prn: "As Needed",
+        navHome: "Home",
+        navMeds: "Medicines",
+        navChat: "AI Chat",
+        navReminders: "Reminders",
+        navProfile: "Profile"
+      },
+      hi: {
+        pageTitle: "MEDIGUIDE AI — होम",
+        appName: "MEDIGUIDE AI",
+        hello: "नमस्ते",
+        guestName: "मित्र",
+        searchPh: "दवा खोजें (जैसे Dolo, Azithral)...",
+        searchBtn: "खोजें",
+        diseaseBtn: "रोग और स्वास्थ्य स्थितियां खोजें",
+        quickActions: "त्वरित सेवाएं",
+        tileScanMed: "दवा स्कैन करें",
+        tileScanMedSub: "दवा का पत्ता पहचानें",
+        tileScanRx: "प्रिस्क्रिप्शन स्कैन",
+        tileScanRxSub: "खुराक समय निकालें",
+        tileChat: "AI चैट",
+        tileChatSub: "स्वास्थ्य प्रश्न पूछें",
+        tileReminders: "रिमाइंडर",
+        tileRemindersSub: "दैनिक खुराक प्रबंधित करें",
+        todayReminders: "आज के रिमाइंडर",
+        viewAll: "सभी देखें",
+        markTaken: "ली गई चिह्नित करें",
+        taken: "ली गई",
+        noReminders: "आज के लिए कोई रिमाइंडर निर्धारित नहीं है।",
+        tipTitle: "दैनिक स्वास्थ्य सुझाव",
+        nextTip: "अगला सुझाव",
+        tip_0: "यदि आप पहले ठीक महसूस करने लगें, तब भी एंटीबायोटिक्स का पूरा निर्धारित कोर्स पूरा करें।",
+        tip_1: "जब तक डॉक्टर अलग सलाह न दें, गोलियों को हमेशा एक पूरे गिलास पानी के साथ लें।",
+        tip_2: "कोई भी बिना प्रिस्क्रिप्शन की दवा लेने से पहले समाप्ति तिथि और मुख्य घटक की जांच करें।",
+        tip_3: "दवाइयों को सीधी धूप और नमी से दूर ठंडी, सूखी जगह पर रखें।",
+        tip_4: "डॉक्टर से मिलने के समय साझा करने के लिए अपनी नियमित दवाइयों और एलर्जी की सूची तैयार रखें।",
+        freq_once: "दिन में एक बार",
+        freq_twice: "दिन में दो बार",
+        freq_thrice: "दिन में तीन बार",
+        freq_prn: "आवश्यकतानुसार",
+        navHome: "होम",
+        navMeds: "दवाइयां",
+        navChat: "AI चैट",
+        navReminders: "रिमाइंडर",
+        navProfile: "प्रोफ़ाइल"
+      },
+      te: {
+        pageTitle: "MEDIGUIDE AI — హోమ్",
+        appName: "MEDIGUIDE AI",
+        hello: "నమస్కారం",
+        guestName: "మిత్రమా",
+        searchPh: "మందులు వెతకండి (ఉదా. Dolo, Azithral)...",
+        searchBtn: "వెతకండి",
+        diseaseBtn: "వ్యాధులు & ఆరోగ్య సమస్యలు వెతకండి",
+        quickActions: "త్వరిత చర్యలు",
+        tileScanMed: "మందు స్కాన్",
+        tileScanMedSub: "స్ట్రిప్ లేదా ప్యాక్ గుర్తించండి",
+        tileScanRx: "ప్రిస్క్రిప్షన్ స్కాన్",
+        tileScanRxSub: "మోతాదు సమయం పొందండి",
+        tileChat: "AI చాట్",
+        tileChatSub: "ఆరోగ్య ప్రశ్నలు అడగండి",
+        tileReminders: "రిమైండర్లు",
+        tileRemindersSub: "రోజువారీ మోతాదులు",
+        todayReminders: "నేటి రిమైండర్లు",
+        viewAll: "అన్నీ చూడండి",
+        markTaken: "వేసుకున్నాను",
+        taken: "వేసుకున్నారు",
+        noReminders: "ఈ రోజుకు రిమైండర్లు ఏవీ లేవు.",
+        tipTitle: "రోజువారీ ఆరోగ్య చిట్కా",
+        nextTip: "మరో చిట్కా",
+        tip_0: "ముందుగానే తగ్గినట్లు అనిపించినా, డాక్టర్ సూచించిన పూర్తి కాలానికి యాంటీబయాటిక్స్ వాడండి.",
+        tip_1: "డాక్టర్ వేరే విధంగా చెప్పకపోతే, మాత్రలను ఎల్లప్పుడూ ఒక గ్లాసు నీటితో వేసుకోండి.",
+        tip_2: "ఏదైనా మందు వేసుకునే ముందు గడువు తేదీ మరియు అందులోని ముఖ్య పదార్థాన్ని తప్పక చూడండి.",
+        tip_3: "మందులను నేరుగా ఎండ మరియు తేమ తగలని చల్లని, పొడి ప్రదేశంలో భద్రపరచండి.",
+        tip_4: "డాక్టర్ వద్దకు వెళ్లినప్పుడు చూపించడానికి మీ రెగ్యులర్ మందులు మరియు అలెర్జీల జాబితాను ఉంచుకోండి.",
+        freq_once: "రోజుకు ఒకసారి",
+        freq_twice: "రోజుకు రెండుసార్లు",
+        freq_thrice: "రోజుకు మూడుసార్లు",
+        freq_prn: "అవసరమైనప్పుడు",
+        navHome: "హోమ్",
+        navMeds: "మందులు",
+        navChat: "AI చాట్",
+        navReminders: "రిమైండర్లు",
+        navProfile: "ప్రొఫైల్"
+      }
+    };
+
+    const TIP_COUNT = 5;
+    let currentTipIdx = Math.floor(Math.random() * TIP_COUNT);
+
+    function getLang() {
+      const saved = localStorage.getItem("lang");
+      return I18N[saved] ? saved : "en";
+    }
+
+    function setLang(code) {
+      if (!I18N[code]) return;
+      localStorage.setItem("lang", code);
+      applyLang();
+    }
+
+    function ensureSeedReminders() {
+      if (localStorage.getItem("reminders") === null) {
+        const defaults = [
+          { id: "rem-1", medicine: "Dolo 650 (Paracetamol)", dosage: "1 Tablet", time: "08:00", freqKey: "freq_twice", taken: false },
+          { id: "rem-2", medicine: "Glycomet 500 (Metformin)", dosage: "1 Tablet", time: "20:00", freqKey: "freq_once", taken: false }
+        ];
+        localStorage.setItem("reminders", JSON.stringify(defaults));
+      }
+    }
+
+    function getReminders() {
+      ensureSeedReminders();
+      try {
+        return JSON.parse(localStorage.getItem("reminders") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function toggleTaken(id) {
+      const list = getReminders().map((r) => (r.id === id ? { ...r, taken: !r.taken } : r));
+      localStorage.setItem("reminders", JSON.stringify(list));
+      renderReminders();
+    }
+
+    function renderReminders() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      const container = document.getElementById("remindersList");
+      const list = getReminders();
+      if (!list.length) {
+        container.innerHTML = `<p class="empty-msg" data-i18n="noReminders">${dict.noReminders}</p>`;
+        return;
+      }
+      container.innerHTML = list.slice(0, 4).map((item) => {
+        const freqLabel = dict[item.freqKey] || item.frequency || "";
+        const btnKey = item.taken ? "taken" : "markTaken";
+        const btnText = dict[btnKey];
+        const safeName = String(item.medicine || "").replace(/</g, "&lt;");
+        const safeDosage = String(item.dosage || "").replace(/</g, "&lt;");
+        return `
+          <div class="rem-item">
+            <div class="rem-info">
+              <div class="rem-name">${safeName}</div>
+              <div class="rem-meta">${safeDosage} · ${item.time || "--:--"}${freqLabel ? " · " + freqLabel : ""}</div>
+            </div>
+            <button type="button" class="take-btn ${item.taken ? "taken" : ""}" onclick="toggleTaken('${item.id}')" data-i18n="${btnKey}">${btnText}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTip() {
+      const tipEl = document.getElementById("tipBody");
+      const key = "tip_" + currentTipIdx;
+      tipEl.setAttribute("data-i18n", key);
+      tipEl.textContent = I18N[getLang()][key];
+    }
+
+    function nextTip() {
+      currentTipIdx = (currentTipIdx + 1) % TIP_COUNT;
+      renderTip();
+    }
+
+    function renderUser() {
+      const dict = I18N[getLang()];
+      let user = null;
+      try {
+        user = JSON.parse(localStorage.getItem("user") || "null");
+      } catch (e) {
+        user = null;
+      }
+      const nameEl = document.getElementById("userName");
+      nameEl.textContent = user && user.name ? user.name : dict.guestName;
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+      renderTip();
+      renderUser();
+      renderReminders();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-ph");
+        if (dict[key] !== undefined) el.placeholder = dict[key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+    }
+
+    document.getElementById("medSearchForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const q = document.getElementById("medQuery").value.trim();
+      window.location.href = q ? "medicine-search.html?q=" + encodeURIComponent(q) : "medicine-search.html";
+    });
+
+    document.addEventListener("DOMContentLoaded", applyLang);
+  </script>
+</body>
+</html>
