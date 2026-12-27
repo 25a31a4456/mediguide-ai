@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIGUIDE AI — Reminders</title>
+  <style>
+    :root {
+      --primary: #0E7C66;
+      --primary-dark: #0A5E4D;
+      --primary-tint: #E6F4F1;
+      --bg: #F7F9FB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #52606D;
+      --border: #E4E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+      background: #E9EEF2;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 16px 16px 140px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+      position: relative;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+    .title-group { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      text-decoration: none;
+    }
+    h1 { font-size: 19px; font-weight: 800; }
+    .lang-pill {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: #FFFFFF; }
+    .rem-list { display: flex; flex-direction: column; gap: 10px; }
+    .rem-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .rem-name { font-size: 15.5px; font-weight: 800; margin-bottom: 4px; }
+    .rem-meta { font-size: 12.5px; color: var(--muted); }
+    .rem-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-take {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+    .btn-take.taken {
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .btn-del {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+    .empty-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--muted);
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.05);
+    }
+    .fab {
+      position: fixed;
+      bottom: 76px;
+      right: max(18px, calc(50% - 222px));
+      background: var(--primary);
+      color: #FFFFFF;
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(14, 124, 102, 0.3);
+      z-index: 25;
+    }
+    .fab:hover { background: var(--primary-dark); }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 20;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+    .nav-item.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="title-group">
+        <a href="home.html" class="back-btn" aria-label="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <h1 data-i18n="heading">Medicine Reminders</h1>
+      </div>
+      <div class="lang-pill">
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang-btn="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </div>
+
+    <div id="remList" class="rem-list"></div>
+
+    <a href="create-reminder.html" class="fab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span data-i18n="addBtn">Add Reminder</span>
+    </a>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navHome">Home</span>
+      </a>
+      <a href="medicine-search.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+        <span data-i18n="navMeds">Medicines</span>
+      </a>
+      <a href="chat.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="navChat">AI Chat</span>
+      </a>
+      <a href="reminders.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span data-i18n="navReminders">Reminders</span>
+      </a>
+      <a href="profile.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="navProfile">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        pageTitle: "MEDIGUIDE AI — Reminders",
+        heading: "Medicine Reminders",
+        addBtn: "Add Reminder",
+        markTaken: "Mark Taken",
+        taken: "Taken",
+        deleteBtn: "Delete",
+        emptyMsg: "No medicine reminders yet. Tap Add Reminder to schedule your doses.",
+        freq_once: "Once Daily",
+        freq_twice: "Twice Daily",
+        freq_thrice: "Three Times Daily",
+        freq_prn: "As Needed",
+        navHome: "Home",
+        navMeds: "Medicines",
+        navChat: "AI Chat",
+        navReminders: "Reminders",
+        navProfile: "Profile"
+      },
+      hi: {
+        pageTitle: "MEDIGUIDE AI — रिमाइंडर",
+        heading: "दवा रिमाइंडर",
+        addBtn: "रिमाइंडर जोड़ें",
+        markTaken: "ली गई",
+        taken: "हो गया",
+        deleteBtn: "हटाएं",
+        emptyMsg: "अभी कोई दवा रिमाइंडर नहीं है। खुराक जोड़ने के लिए रिमाइंडर जोड़ें पर टैप करें।",
+        freq_once: "दिन में एक बार",
+        freq_twice: "दिन में दो बार",
+        freq_thrice: "दिन में तीन बार",
+        freq_prn: "आवश्यकतानुसार",
+        navHome: "होम",
+        navMeds: "दवाइयां",
+        navChat: "AI चैट",
+        navReminders: "रिमाइंडर",
+        navProfile: "प्रोफ़ाइल"
+      },
+      te: {
+        pageTitle: "MEDIGUIDE AI — రిమైండర్లు",
+        heading: "మందుల రిమైండర్లు",
+        addBtn: "రిమైండర్ జోడించు",
+        markTaken: "వేసుకున్నాను",
+        taken: "వేసుకున్నారు",
+        deleteBtn: "తొలగించు",
+        emptyMsg: "ఇంకా మందుల రిమైండర్లు లేవు. మీ మోతాదును షెడ్యూల్ చేయడానికి రిమైండర్ జోడించు నొక్కండి.",
+        freq_once: "రోజుకు ఒకసారి",
+        freq_twice: "రోజుకు రెండుసార్లు",
+        freq_thrice: "రోజుకు మూడుసార్లు",
+        freq_prn: "అవసరమైనప్పుడు",
+        navHome: "హోమ్",
+        navMeds: "మందులు",
+        navChat: "AI చాట్",
+        navReminders: "రిమైండర్లు",
+        navProfile: "ప్రొఫైల్"
+      }
+    };
+
+    function getLang() {
+      const saved = localStorage.getItem("lang");
+      return I18N[saved] ? saved : "en";
+    }
+
+    function setLang(code) {
+      if (!I18N[code]) return;
+      localStorage.setItem("lang", code);
+      applyLang();
+    }
+
+    function getReminders() {
+      if (localStorage.getItem("reminders") === null) {
+        const defaults = [
+          { id: "rem-1", medicine: "Dolo 650 (Paracetamol)", dosage: "1 Tablet", time: "08:00", freqKey: "freq_twice", taken: false },
+          { id: "rem-2", medicine: "Glycomet 500 (Metformin)", dosage: "1 Tablet", time: "20:00", freqKey: "freq_once", taken: false }
+        ];
+        localStorage.setItem("reminders", JSON.stringify(defaults));
+      }
+      try {
+        const list = JSON.parse(localStorage.getItem("reminders") || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function toggleTaken(id) {
+      const updated = getReminders().map((r) => (r.id === id ? { ...r, taken: !r.taken } : r));
+      localStorage.setItem("reminders", JSON.stringify(updated));
+      renderList();
+    }
+
+    function deleteReminder(id) {
+      const updated = getReminders().filter((r) => r.id !== id);
+      localStorage.setItem("reminders", JSON.stringify(updated));
+      renderList();
+    }
+
+    function renderList() {
+      const dict = I18N[getLang()];
+      const list = getReminders();
+      const container = document.getElementById("remList");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-card" data-i18n="emptyMsg">${dict.emptyMsg}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item) => {
+        const freqKey = item.freqKey || "freq_once";
+        const freqText = dict[freqKey] || item.frequency || "";
+        const takeKey = item.taken ? "taken" : "markTaken";
+        const safeName = String(item.medicine || "").replace(/</g, "&lt;");
+        const safeDose = String(item.dosage || "").replace(/</g, "&lt;");
+        return `
+          <div class="rem-card">
+            <div style="min-width:0;flex:1;">
+              <div class="rem-name">${safeName}</div>
+              <div class="rem-meta">${safeDose} · ${item.time || "--:--"} · <span data-i18n="${freqKey}">${freqText}</span></div>
+            </div>
+            <div class="rem-actions">
+              <button type="button" class="btn-take ${item.taken ? "taken" : ""}" onclick="toggleTaken('${item.id}')" data-i18n="${takeKey}">${dict[takeKey]}</button>
+              <button type="button" class="btn-del" onclick="deleteReminder('${item.id}')" data-i18n="deleteBtn">${dict.deleteBtn}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+      renderList();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", applyLang);
+  </script>
+</body>
+</html>
