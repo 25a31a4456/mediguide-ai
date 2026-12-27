@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIGUIDE AI — AI Health Chat</title>
+  <style>
+    :root {
+      --primary: #0E7C66;
+      --primary-dark: #0A5E4D;
+      --primary-tint: #E6F4F1;
+      --bg: #F7F9FB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #52606D;
+      --border: #E4E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+      background: #E9EEF2;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+      position: relative;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .title-group { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      text-decoration: none;
+    }
+    h1 { font-size: 17px; font-weight: 800; }
+    .sub-status { font-size: 11px; color: var(--primary); font-weight: 700; }
+    .lang-pill {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: #FFFFFF; }
+    .chips-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 14px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .chips-bar::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      white-space: nowrap;
+      border: 1px solid #C6E7DF;
+      background: var(--primary-tint);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bubble {
+      max-width: 84%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      box-shadow: 0 1px 4px rgba(16, 24, 40, 0.05);
+    }
+    .bubble.bot {
+      align-self: flex-start;
+      background: var(--card);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      margin-bottom: 58px;
+      flex-shrink: 0;
+    }
+    .composer input {
+      flex: 1;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .composer input:focus { border-color: var(--primary); }
+    .send-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .send-btn:hover { background: var(--primary-dark); }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 20;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+    .nav-item.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="title-group">
+        <a href="home.html" class="back-btn" aria-label="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <div>
+          <h1 data-i18n="heading">AI Health Chat</h1>
+          <div class="sub-status" data-i18n="subStatus">Medicine &amp; Wellness Assistant</div>
+        </div>
+      </div>
+      <div class="lang-pill">
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang-btn="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </div>
+
+    <div class="chips-bar">
+      <button type="button" class="chip-btn" onclick="askTopic('chipParacetamol')" data-i18n="chipParacetamol">Paracetamol</button>
+      <button type="button" class="chip-btn" onclick="askTopic('chipAzithromycin')" data-i18n="chipAzithromycin">Azithromycin</button>
+      <button type="button" class="chip-btn" onclick="askTopic('chipInjections')" data-i18n="chipInjections">Injections</button>
+      <button type="button" class="chip-btn" onclick="askTopic('chipInsulin')" data-i18n="chipInsulin">Insulin</button>
+      <button type="button" class="chip-btn" onclick="askTopic('chipFever')" data-i18n="chipFever">Fever</button>
+      <button type="button" class="chip-btn" onclick="askTopic('chipDiabetes')" data-i18n="chipDiabetes">Diabetes</button>
+      <button type="button" class="chip-btn" onclick="askTopic('chipSideEffects')" data-i18n="chipSideEffects">Side Effects</button>
+      <button type="button" class="chip-btn" onclick="askTopic('chipReminders')" data-i18n="chipReminders">Reminders</button>
+    </div>
+
+    <div id="messages" class="messages"></div>
+
+    <form id="chatForm" class="composer">
+      <input id="chatInput" type="text" data-i18n-ph="inputPh" placeholder="Ask about a medicine, fever, diabetes..." autocomplete="off" />
+      <button type="submit" class="send-btn" data-i18n="sendBtn">Send</button>
+    </form>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navHome">Home</span>
+      </a>
+      <a href="medicine-search.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+        <span data-i18n="navMeds">Medicines</span>
+      </a>
+      <a href="chat.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="navChat">AI Chat</span>
+      </a>
+      <a href="reminders.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span data-i18n="navReminders">Reminders</span>
+      </a>
+      <a href="profile.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="navProfile">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        pageTitle: "MEDIGUIDE AI — AI Health Chat",
+        heading: "AI Health Chat",
+        subStatus: "Medicine & Wellness Assistant",
+        chipParacetamol: "Paracetamol",
+        chipAzithromycin: "Azithromycin",
+        chipInjections: "Injections",
+        chipInsulin: "Insulin",
+        chipFever: "Fever",
+        chipDiabetes: "Diabetes",
+        chipSideEffects: "Side Effects",
+        chipReminders: "Reminders",
+        inputPh: "Ask about a medicine, injection, fever, diabetes...",
+        sendBtn: "Send",
+        greeting: "Hello! I am MEDIGUIDE AI. Ask me about paracetamol, azithromycin, injections, insulin, fever, diabetes, side effects, or how to manage your reminders.",
+        reply_paracetamol: "Paracetamol (e.g. Dolo 650) helps reduce fever and relieve mild-to-moderate pain. Do not exceed the prescribed daily limit and avoid alcohol to protect your liver.",
+        reply_azithromycin: "Azithromycin (e.g. Azithral 500) is a prescription macrolide antibiotic for bacterial infections. It does not treat viral colds. Always complete the full prescribed course.",
+        reply_injections: "Clinical injections (such as Ceftriaxone, Diclofenac IM/IV, Ondansetron, Pantoprazole IV, Epinephrine, and Tetanus Toxoid) should only be administered by trained healthcare staff unless prescribed for self-injection like Insulin.",
+        reply_insulin: "Insulin injections (Regular Insulin before meals or Long-acting Insulin Glargine once daily) help control blood glucose. Store unopened vials refrigerated, never freeze them, and rotate injection sites.",
+        reply_fever: "For fever, rest well, stay hydrated with fluids, and monitor your temperature. Seek medical care if fever rises above 103°F (39.4°C) or lasts more than 3 days.",
+        reply_diabetes: "Type 2 Diabetes management combines balanced low-glycemic meals, regular walking/exercise, blood sugar monitoring, and prescribed medicines such as Metformin.",
+        reply_sideEffects: "Mild side effects like nausea or drowsiness are common with some medicines. Seek urgent medical help if you notice swelling, breathing difficulty, or severe skin rash.",
+        reply_reminders: "You can add, mark as taken, or delete daily medicine schedules from the Reminders tab, or extract them automatically using the Prescription Scanner.",
+        reply_fallback: "I can help with information on Paracetamol, Azithromycin, Injections, Insulin, Fever, Diabetes, Side Effects, and Reminders. Always consult a qualified doctor for personal medical advice.",
+        navHome: "Home",
+        navMeds: "Medicines",
+        navChat: "AI Chat",
+        navReminders: "Reminders",
+        navProfile: "Profile"
+      },
+      hi: {
+        pageTitle: "MEDIGUIDE AI — AI स्वास्थ्य चैट",
+        heading: "AI स्वास्थ्य चैट",
+        subStatus: "दवा और स्वास्थ्य सहायक",
+        chipParacetamol: "पैरासिटामोल",
+        chipAzithromycin: "एज़िथ्रोमाइसिन",
+        chipInjections: "इंजेक्शन",
+        chipInsulin: "इंसुलिन",
+        chipFever: "बुखार",
+        chipDiabetes: "मधुमेह",
+        chipSideEffects: "दुष्प्रभाव",
+        chipReminders: "रिमाइंडर",
+        inputPh: "दवा, इंजेक्शन, बुखार, मधुमेह आदि के बारे में पूछें...",
+        sendBtn: "भेजें",
+        greeting: "नमस्ते! मैं MEDIGUIDE AI हूँ। आप मुझसे पैरासिटामोल, एज़िथ्रोमाइसिन, इंजेक्शन, इंसुलिन, बुखार, मधुमेह, दुष्प्रभाव या रिमाइंडर के बारे में पूछ सकते हैं।",
+        reply_paracetamol: "पैरासिटामोल (जैसे Dolo 650) बुखार कम करने और हल्के से मध्यम दर्द से राहत देने में मदद करती है। लिवर की सुरक्षा के लिए निर्धारित दैनिक सीमा से अधिक न लें और शराब से बचें।",
+        reply_azithromycin: "एज़िथ्रोमाइसिन (जैसे Azithral 500) बैक्टीरियल संक्रमण के लिए प्रिस्क्रिप्शन एंटीबायोटिक है। यह वायरल सर्दी में काम नहीं करती। हमेशा डॉक्टर का पूरा कोर्स पूरा करें।",
+        reply_injections: "क्लिनिकल इंजेक्शन (जैसे Ceftriaxone, Diclofenac, Ondansetron, Pantoprazole IV, Epinephrine और टेटनस वैक्सीन) केवल प्रशिक्षित मेडिकल स्टाफ द्वारा लगाए जाने चाहिए, जब तक कि इंसुलिन की तरह स्वयं लगाने के लिए न दिए गए हों।",
+        reply_insulin: "इंसुलिन इंजेक्शन (भोजन से पहले Regular Insulin या दिन में एक बार Insulin Glargine) रक्त शर्करा को नियंत्रित करते हैं। शीशी को फ्रिज में रखें (जमाएं नहीं) और हर बार इंजेक्शन की जगह बदलें।",
+        reply_fever: "बुखार में आराम करें, पर्याप्त पानी और तरल पदार्थ लें, और तापमान की निगरानी करें। यदि बुखार 103°F से ऊपर हो या 3 दिन से अधिक रहे तो डॉक्टर को दिखाएं।",
+        reply_diabetes: "टाइप 2 मधुमेह के प्रबंधन में संतुलित आहार, नियमित व्यायाम, ब्लड शुगर की जांच और मेटफॉर्मिन जैसी निर्धारित दवाइयां शामिल हैं।",
+        reply_sideEffects: "कुछ दवाओं से हल्की मतली या नींद आना सामान्य है। यदि सूजन, सांस लेने में कठिनाई या गंभीर दाने दिखें तो तुरंत डॉक्टर से संपर्क करें।",
+        reply_reminders: "आप रिमाइंडर टैब से दैनिक दवा समय जोड़ सकते हैं, ली गई चिह्नित कर सकते हैं या हटा सकते हैं, या प्रिस्क्रिप्शन स्कैनर से खुराक निकाल सकते हैं।",
+        reply_fallback: "मैं पैरासिटामोल, एज़िथ्रोमाइसिन, इंजेक्शन, इंसुलिन, बुखार, मधुमेह, दुष्प्रभाव और रिमाइंडर से जुड़ी जानकारी में मदद कर सकता हूँ। व्यक्तिगत सलाह के लिए हमेशा डॉक्टर से परामर्श लें।",
+        navHome: "होम",
+        navMeds: "दवाइयां",
+        navChat: "AI चैट",
+        navReminders: "रिमाइंडर",
+        navProfile: "प्रोफ़ाइल"
+      },
+      te: {
+        pageTitle: "MEDIGUIDE AI — AI ఆరోగ్య చాట్",
+        heading: "AI ఆరోగ్య చాట్",
+        subStatus: "మందులు & ఆరోగ్య సహాయకుడు",
+        chipParacetamol: "పారాసెటమాల్",
+        chipAzithromycin: "అజిత్రోమైసిన్",
+        chipInjections: "ఇంజెక్షన్లు",
+        chipInsulin: "ఇన్సులిన్",
+        chipFever: "జ్వరం",
+        chipDiabetes: "డయాబెటిస్",
+        chipSideEffects: "దుష్ప్రభావాలు",
+        chipReminders: "రిమైండర్లు",
+        inputPh: "మందులు, ఇంజెక్షన్లు, జ్వరం, డయాబెటిస్ గురించి అడగండి...",
+        sendBtn: "పంపు",
+        greeting: "నమస్కారం! నేను MEDIGUIDE AI. పారాసెటమాల్, అజిత్రోమైసిన్, ఇంజెక్షన్లు, ఇన్సులిన్, జ్వరం, డయాబెటిస్, దుష్ప్రభావాలు లేదా రిమైండర్ల గురించి నన్ను అడగండి.",
+        reply_paracetamol: "పారాసెటమాల్ (ఉదా. Dolo 650) జ్వరాన్ని తగ్గించడానికి మరియు తేలికపాటి నొప్పుల నుండి ఉపశమనం పొందడానికి సహాయపడుతుంది. కాలేయ రక్షణ కోసం సూచించిన మోతాదు మించవద్దు.",
+        reply_azithromycin: "అజిత్రోమైసిన్ (ఉదా. Azithral 500) బాక్టీరియా ఇన్ఫెక్షన్లకు డాక్టర్ సూచించే యాంటీబయాటిక్. ఇది వైరల్ జలుబుకు పనిచేయదు. ఎల్లప్పుడూ పూర్తి కోర్సు వేసుకోండి.",
+        reply_injections: "క్లినికల్ ఇంజెక్షన్లు (Ceftriaxone, Diclofenac, Ondansetron, Pantoprazole IV, Epinephrine, TT వ్యాక్సిన్ మొదలైనవి) ఇన్సులిన్ వంటి స్వయంగా వేసుకునే మందులు తప్ప మిగతావి శిక్షణ పొందిన వైద్య సిబ్బంది ద్వారా మాత్రమే వేయించాలి.",
+        reply_insulin: "ఇన్సులిన్ ఇంజెక్షన్లు (భోజనానికి ముందు Regular Insulin లేదా రోజుకు ఒకసారి Insulin Glargine) రక్త చక్కెరను నియంత్రిస్తాయి. తెరవని వయల్స్‌ను ఫ్రిజ్‌లో ఉంచండి (గడ్డకట్టవద్దు) మరియు ఇంజెక్షన్ స్థలాన్ని మారుస్తూ ఉండండి.",
+        reply_fever: "జ్వరం వచ్చినప్పుడు విశ్రాంతి తీసుకోండి, తగినంత నీరు త్రాగండి మరియు ఉష్ణోగ్రతను గమనించండి. జ్వరం 103°F దాటినా లేదా 3 రోజుల కంటే ఎక్కువ ఉన్నా డాక్టర్‌ను కలవండి.",
+        reply_diabetes: "టైప్ 2 డయాబెటిస్ నియంత్రణలో సమతుల్య ఆహారం, క్రమమైన వ్యాయామం, బ్లడ్ షుగర్ పరీక్ష మరియు మెట్‌ఫార్మిన్ వంటి సూచించిన మందులు ముఖ్యమైనవి.",
+        reply_sideEffects: "కొన్ని మందులతో స్వల్ప వికారం లేదా మగత రావచ్చు. వాపు, శ్వాస తీసుకోవడంలో ఇబ్బంది లేదా తీవ్రమైన దద్దుర్లు కనిపిస్తే వెంటనే వైద్య సహాయం తీసుకోండి.",
+        reply_reminders: "మీరు రిమైండర్ల ట్యాబ్ నుండి రోజువారీ మందుల సమయాన్ని జోడించవచ్చు లేదా తొలగించవచ్చు, అలాగే ప్రిస్క్రిప్షన్ స్కానర్ ద్వారా నేరుగా సేవ్ చేయవచ్చు.",
+        reply_fallback: "పారాసెటమాల్, అజిత్రోమైసిన్, ఇంజెక్షన్లు, ఇన్సులిన్, జ్వరం, డయాబెటిస్, దుష్ప్రభావాలు మరియు రిమైండర్ల గురించి నేను సమాచారం ఇవ్వగలను. వ్యక్తిగత వైద్య సలహా కోసం ఎల్లప్పుడూ డాక్టర్‌ను సంప్రదించండి.",
+        navHome: "హోమ్",
+        navMeds: "మందులు",
+        navChat: "AI చాట్",
+        navReminders: "రిమైండర్లు",
+        navProfile: "ప్రొఫైల్"
+      }
+    };
+
+    function getLang() {
+      const saved = localStorage.getItem("lang");
+      return I18N[saved] ? saved : "en";
+    }
+
+    function setLang(code) {
+      if (!I18N[code]) return;
+      localStorage.setItem("lang", code);
+      applyLang();
+    }
+
+    function getHistory() {
+      try {
+        const list = JSON.parse(localStorage.getItem("chatHistory") || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function detectReplyKey(text) {
+      const t = text.toLowerCase();
+      if (t.includes("paracetamol") || t.includes("dolo") || t.includes("crocin") || t.includes("पैरासिटामोल") || t.includes("పారాసెటమాల్")) {
+        return "reply_paracetamol";
+      }
+      if (t.includes("azithromycin") || t.includes("azithral") || t.includes("antibiotic") || t.includes("एज़िथ्रोमाइसिन") || t.includes("అజిత్రోమైసిన్")) {
+        return "reply_azithromycin";
+      }
+      if (t.includes("insulin") || t.includes("glargine") || t.includes("lantus") || t.includes("इंसुलिन") || t.includes("ఇన్సులిన్")) {
+        return "reply_insulin";
+      }
+      if (t.includes("injection") || t.includes("inject") || t.includes("iv") || t.includes("vaccine") || t.includes("ceftriaxone") || t.includes("इंजेक्शन") || t.includes("ఇంజెక్షన్")) {
+        return "reply_injections";
+      }
+      if (t.includes("fever") || t.includes("temperature") || t.includes("बुखार") || t.includes("జ్వరం")) {
+        return "reply_fever";
+      }
+      if (t.includes("diabetes") || t.includes("sugar") || t.includes("metformin") || t.includes("मधुमेह") || t.includes("డయాబెటిస్") || t.includes("షుగర్")) {
+        return "reply_diabetes";
+      }
+      if (t.includes("side effect") || t.includes("side-effect") || t.includes("reaction") || t.includes("दुष्प्रभाव") || t.includes("దుష్ప్రభావ")) {
+        return "reply_sideEffects";
+      }
+      if (t.includes("reminder") || t.includes("alarm") || t.includes("schedule") || t.includes("रिमाइंडर") || t.includes("రిమైండర్")) {
+        return "reply_reminders";
+      }
+      return "reply_fallback";
+    }
+
+    function renderMessages() {
+      const dict = I18N[getLang()];
+      const box = document.getElementById("messages");
+      const history = getHistory();
+      let html = `<div class="bubble bot" data-i18n="greeting">${dict.greeting}</div>`;
+      html += history.map((msg) => {
+        if (msg.role === "user") {
+          const safe = String(msg.text || "").replace(/</g, "&lt;");
+          return `<div class="bubble user">${safe}</div>`;
+        }
+        const key = msg.replyKey || "reply_fallback";
+        return `<div class="bubble bot" data-i18n="${key}">${dict[key] || ""}</div>`;
+      }).join("");
+      box.innerHTML = html;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendUserMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      const history = getHistory();
+      history.push({ role: "user", text: trimmed });
+      history.push({ role: "bot", replyKey: detectReplyKey(trimmed) });
+      localStorage.setItem("chatHistory", JSON.stringify(history));
+      renderMessages();
+    }
+
+    function askTopic(chipKey) {
+      const text = I18N[getLang()][chipKey];
+      if (text) sendUserMessage(text);
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+      renderMessages();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-ph");
+        if (dict[key] !== undefined) el.placeholder = dict[key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      sendUserMessage(input.value);
+      input.value = "";
+    });
+
+    document.addEventListener("DOMContentLoaded", applyLang);
+  </script>
+</body>
+</html>
