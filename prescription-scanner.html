@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIGUIDE AI — Prescription Scanner</title>
+  <style>
+    :root {
+      --primary: #0E7C66;
+      --primary-dark: #0A5E4D;
+      --primary-tint: #E6F4F1;
+      --bg: #F7F9FB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #52606D;
+      --border: #E4E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+      background: #E9EEF2;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 16px 16px 32px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+    .title-group { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      text-decoration: none;
+    }
+    h1 { font-size: 18px; font-weight: 800; }
+    .lang-pill {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: #FFFFFF; }
+    .stage-badge {
+      display: inline-block;
+      background: var(--primary-tint);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .capture-frame {
+      background: #0D181C;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #E2E8F0;
+      border: 2px dashed #19B394;
+      margin-bottom: 12px;
+    }
+    video#rxVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    video#rxVideo.show { display: block; }
+    .vf-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 3;
+      background: rgba(11, 20, 24, 0.8);
+      color: #E2E8F0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .flip-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      background: rgba(11, 20, 24, 0.8);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vf-fallback {
+      z-index: 2;
+      padding: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .hint-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(14, 124, 102, 0.2);
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: var(--card);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-add {
+      background: var(--primary-tint);
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+    .photo-preview-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+      margin-bottom: 12px;
+    }
+    .photo-preview-card img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #0D181C;
+      display: block;
+    }
+    .photo-caption {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .verify-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+      margin-bottom: 12px;
+    }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .item-tag { font-size: 12px; font-weight: 800; color: var(--primary); }
+    .remove-btn {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field-full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    .alert {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .alert.show { display: block; }
+    .alert-ok { background: #DCFCE7; color: #166534; }
+    .alert-err { background: #FEE2E2; color: #B91C1C; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="title-group">
+        <a href="home.html" class="back-btn" aria-label="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <h1 data-i18n="heading">Prescription Scanner</h1>
+      </div>
+      <div class="lang-pill">
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang-btn="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </div>
+
+    <!-- Stage 1: Live Capture -->
+    <div id="captureStage">
+      <span class="stage-badge" data-i18n="stage1Badge">Step 1 of 2 · Live Camera Capture</span>
+      <div class="capture-frame">
+        <video id="rxVideo" autoplay playsinline muted></video>
+        <canvas id="rxCanvas" style="display:none;"></canvas>
+        <span id="vfStatus" class="vf-badge" data-i18n="vfStarting">Starting live camera...</span>
+        <button type="button" class="flip-btn" onclick="switchCamera()" data-i18n="flipCam">Flip Camera</button>
+        <div id="vfFallback" class="vf-fallback">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#19B394" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <p style="font-size:12.5px;color:#CBD5E1;" data-i18n="camWaiting">Live camera feed will appear here or upload a prescription photo.</p>
+        </div>
+      </div>
+
+      <div id="camError" class="alert alert-err"></div>
+      <p class="hint-text" data-i18n="captureHint">Hold your printed or handwritten prescription in clear light and tap Capture Live Photo, or upload an image.</p>
+
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" onclick="captureRx()" data-i18n="captureBtn">Capture Live Prescription</button>
+        <label class="btn btn-outline" for="rxPhotoInput" style="cursor:pointer;">
+          <span data-i18n="uploadBtn">Take / Upload Prescription Photo</span>
+        </label>
+        <input id="rxPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleRxFile(event)" />
+      </div>
+    </div>
+
+    <!-- Stage 2: Verify -->
+    <div id="verifyStage" style="display:none;">
+      <span class="stage-badge" data-i18n="stage2Badge">Step 2 of 2 · Verify &amp; Edit</span>
+      <div id="capturedPhotoCard" class="photo-preview-card" style="display:none;">
+        <img id="capturedPhotoImg" alt="Captured prescription photo" />
+        <div class="photo-caption" data-i18n="photoCaption">Captured prescription photo — verify the medicines below against your image.</div>
+      </div>
+
+      <p style="font-size:13.5px;color:#52606D;margin-bottom:12px;" data-i18n="verifyDesc">Review, edit, or add the medicines, dosages, and times from your prescription, then save to reminders.</p>
+
+      <div id="statusMsg" class="alert"></div>
+      <div id="itemsContainer"></div>
+
+      <button type="button" class="btn btn-add" onclick="addEmptyItem()" data-i18n="addRowBtn">+ Add Another Medicine</button>
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" onclick="saveAllReminders()" data-i18n="saveBtn">Save to Reminders</button>
+        <button type="button" class="btn btn-outline" onclick="backToCapture()" data-i18n="retakeBtn">Retake / Scan Another Prescription</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        pageTitle: "MEDIGUIDE AI — Live Prescription Scanner",
+        heading: "Prescription Scanner",
+        stage1Badge: "Step 1 of 2 · Live Camera Capture",
+        vfStarting: "Starting live camera...",
+        vfLive: "Live Camera Active",
+        vfNoCam: "Camera unavailable — use Upload Photo",
+        flipCam: "Flip Camera",
+        camWaiting: "Live camera feed will appear here or upload a prescription photo.",
+        errNoCam: "Live camera could not start (permission denied or no webcam found). Tap Take / Upload Prescription Photo below.",
+        captureHint: "Hold your printed or handwritten prescription in clear light and tap Capture Live Photo, or upload an image.",
+        captureBtn: "Capture Live Prescription",
+        uploadBtn: "Take / Upload Prescription Photo",
+        stage2Badge: "Step 2 of 2 · Verify & Edit",
+        photoCaption: "Captured prescription photo — verify the medicines below against your image.",
+        verifyDesc: "Review, edit, or add the medicines, dosages, and times from your prescription, then save to reminders.",
+        itemLabel: "Medicine Item",
+        removeBtn: "Remove",
+        medLabel: "Medicine / Injection Name",
+        dosageLabel: "Dosage",
+        timeLabel: "Time",
+        addRowBtn: "+ Add Another Medicine",
+        saveBtn: "Save to Reminders",
+        retakeBtn: "Retake / Scan Another Prescription",
+        savedOk: "Saved to Reminders! Redirecting...",
+        errEmpty: "Please keep at least one medicine with a valid name."
+      },
+      hi: {
+        pageTitle: "MEDIGUIDE AI — लाइव प्रिस्क्रिप्शन स्कैनर",
+        heading: "प्रिस्क्रिप्शन स्कैनर",
+        stage1Badge: "चरण 1 / 2 · लाइव कैमरा कैप्चर",
+        vfStarting: "लाइव कैमरा शुरू हो रहा है...",
+        vfLive: "लाइव कैमरा चालू है",
+        vfNoCam: "कैमरा उपलब्ध नहीं — फोटो अपलोड करें",
+        flipCam: "कैमरा बदलें",
+        camWaiting: "लाइव कैमरा यहाँ दिखेगा या प्रिस्क्रिप्शन फोटो अपलोड करें।",
+        errNoCam: "लाइव कैमरा शुरू नहीं हो सका (अनुमति अस्वीकृत या वेबकैम नहीं मिला)। नीचे फोटो अपलोड बटन का उपयोग करें।",
+        captureHint: "अपने पर्चे को स्पष्ट रोशनी में रखें और लाइव प्रिस्क्रिप्शन कैप्चर दबाएं, या फोटो अपलोड करें।",
+        captureBtn: "लाइव प्रिस्क्रिप्शन कैप्चर करें",
+        uploadBtn: "प्रिस्क्रिप्शन फोटो लें / अपलोड करें",
+        stage2Badge: "चरण 2 / 2 · सत्यापित और संपादित करें",
+        photoCaption: "कैप्चर की गई प्रिस्क्रिप्शन फोटो — नीचे दी गई दवाइयों का मिलान करें।",
+        verifyDesc: "अपने पर्चे के अनुसार दवाइयां, खुराक और समय जांचें, संपादित करें या जोड़ें, फिर रिमाइंडर में सहेजें।",
+        itemLabel: "दवा आइटम",
+        removeBtn: "हटाएं",
+        medLabel: "दवा / इंजेक्शन का नाम",
+        dosageLabel: "खुराक",
+        timeLabel: "समय",
+        addRowBtn: "+ एक और दवा जोड़ें",
+        saveBtn: "रिमाइंडर में सहेजें",
+        retakeBtn: "फिर से फोटो लें / दूसरा पर्चा स्कैन करें",
+        savedOk: "रिमाइंडर में सहेजा गया! आगे बढ़ रहे हैं...",
+        errEmpty: "कृपया कम से कम एक मान्य दवा का नाम रखें।"
+      },
+      te: {
+        pageTitle: "MEDIGUIDE AI — లైవ్ ప్రిస్క్రిప్షన్ స్కానర్",
+        heading: "ప్రిస్క్రిప్షన్ స్కానర్",
+        stage1Badge: "దశ 1 / 2 · లైవ్ కెమెరా క్యాప్చర్",
+        vfStarting: "లైవ్ కెమెరా ప్రారంభమవుతోంది...",
+        vfLive: "లైవ్ కెమెరా ఆన్‌లో ఉంది",
+        vfNoCam: "కెమెరా అందుబాటులో లేదు — ఫోటో అప్‌లోడ్ చేయండి",
+        flipCam: "కెమెరా మార్చు",
+        camWaiting: "లైవ్ కెమెరా ఇక్కడ కనిపిస్తుంది లేదా ప్రిస్క్రిప్షన్ ఫోటో అప్‌లోడ్ చేయండి.",
+        errNoCam: "లైవ్ కెమెరా ప్రారంభం కాలేదు (అనుమతి లేదు లేదా వెబ్‌క్యామ్ లేదు). క్రింద ఫోటో అప్‌లోడ్ బటన్ ఉపయోగించండి.",
+        captureHint: "మీ ప్రిస్క్రిప్షన్‌ను స్పష్టమైన వెలుతురులో ఉంచి లైవ్ క్యాప్చర్ నొక్కండి లేదా ఫోటో అప్‌లోడ్ చేయండి.",
+        captureBtn: "లైవ్ ప్రిస్క్రిప్షన్ క్యాప్చర్ చేయండి",
+        uploadBtn: "ప్రిస్క్రిప్షన్ ఫోటో తీయండి / అప్‌లోడ్ చేయండి",
+        stage2Badge: "దశ 2 / 2 · సరిచూసి సవరించండి",
+        photoCaption: "తీయబడిన ప్రిస్క్రిప్షన్ ఫోటో — మీ చిత్రంతో క్రింది మందులను సరిచూసుకోండి.",
+        verifyDesc: "మీ ప్రిస్క్రిప్షన్ ప్రకారం మందులు, మోతాదు మరియు సమయాలను సవరించండి లేదా జోడించి రిమైండర్లలో సేవ్ చేయండి.",
+        itemLabel: "మందు వివరం",
+        removeBtn: "తొలగించు",
+        medLabel: "మందు / ఇంజెక్షన్ పేరు",
+        dosageLabel: "మోతాదు",
+        timeLabel: "సమయం",
+        addRowBtn: "+ మరో మందు జోడించండి",
+        saveBtn: "రిమైండర్లలో సేవ్ చేయండి",
+        retakeBtn: "మళ్లీ ఫోటో తీయండి / మరో ప్రిస్క్రిప్షన్ స్కాన్ చేయండి",
+        savedOk: "రిమైండర్లలో సేవ్ చేయబడింది! మళ్లించబడుతోంది...",
+        errEmpty: "దయచేసి కనీసం ఒక సరైన మందు పేరును ఉంచండి."
+      }
+    };
+
+    let mediaStream = null;
+    let facingMode = "environment";
+    let statusKey = "vfStarting";
+    let camErrKey = "";
+    let capturedDataUrl = "";
+    let extractedItems = [
+      { medicine: "Dolo 650 (Paracetamol)", dosage: "1 Tablet", time: "08:00" },
+      { medicine: "Azithral 500 (Azithromycin)", dosage: "1 Tablet", time: "13:00" },
+      { medicine: "Omez 20 (Omeprazole)", dosage: "1 Capsule", time: "07:30" }
+    ];
+    let msgState = { key: "", type: "" };
+
+    function getLang() {
+      const saved = localStorage.getItem("lang");
+      return I18N[saved] ? saved : "en";
+    }
+
+    function setLang(code) {
+      if (!I18N[code]) return;
+      localStorage.setItem("lang", code);
+      applyLang();
+    }
+
+    function setVfStatus(key) {
+      statusKey = key;
+      const el = document.getElementById("vfStatus");
+      el.setAttribute("data-i18n", key);
+      el.textContent = I18N[getLang()][key] || "";
+    }
+
+    function setCamError(key) {
+      camErrKey = key;
+      const box = document.getElementById("camError");
+      if (!key) {
+        box.classList.remove("show");
+        box.textContent = "";
+        return;
+      }
+      box.textContent = I18N[getLang()][key] || "";
+      box.classList.add("show");
+    }
+
+    function stopStream() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+    }
+
+    async function startCamera() {
+      setCamError("");
+      setVfStatus("vfStarting");
+      stopStream();
+      const video = document.getElementById("rxVideo");
+      const fallback = document.getElementById("vfFallback");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        video.classList.remove("show");
+        fallback.style.display = "flex";
+        setVfStatus("vfNoCam");
+        setCamError("errNoCam");
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = mediaStream;
+        await video.play();
+        video.classList.add("show");
+        fallback.style.display = "none";
+        setVfStatus("vfLive");
+      } catch (err) {
+        video.classList.remove("show");
+        fallback.style.display = "flex";
+        setVfStatus("vfNoCam");
+        setCamError("errNoCam");
+      }
+    }
+
+    function switchCamera() {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      startCamera();
+    }
+
+    function enterVerifyStage(dataUrl) {
+      capturedDataUrl = dataUrl || "";
+      stopStream();
+      document.getElementById("captureStage").style.display = "none";
+      document.getElementById("verifyStage").style.display = "block";
+      const photoCard = document.getElementById("capturedPhotoCard");
+      const img = document.getElementById("capturedPhotoImg");
+      if (capturedDataUrl) {
+        img.src = capturedDataUrl;
+        photoCard.style.display = "block";
+      } else {
+        photoCard.style.display = "none";
+      }
+      renderItems();
+    }
+
+    function captureRx() {
+      const video = document.getElementById("rxVideo");
+      if (!mediaStream || video.readyState < 2) {
+        document.getElementById("rxPhotoInput").click();
+        return;
+      }
+      const canvas = document.getElementById("rxCanvas");
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      enterVerifyStage(canvas.toDataURL("image/jpeg", 0.9));
+    }
+
+    function handleRxFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        enterVerifyStage(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function backToCapture() {
+      msgState = { key: "", type: "" };
+      updateStatus();
+      document.getElementById("verifyStage").style.display = "none";
+      document.getElementById("captureStage").style.display = "block";
+      startCamera();
+    }
+
+    function addEmptyItem() {
+      extractedItems.push({ medicine: "", dosage: "1 Tablet", time: "09:00" });
+      renderItems();
+    }
+
+    function updateField(idx, field, value) {
+      if (extractedItems[idx]) extractedItems[idx][field] = value;
+    }
+
+    function removeItem(idx) {
+      extractedItems.splice(idx, 1);
+      renderItems();
+    }
+
+    function renderItems() {
+      const dict = I18N[getLang()];
+      const container = document.getElementById("itemsContainer");
+      container.innerHTML = extractedItems.map((item, idx) => `
+        <div class="verify-card">
+          <div class="item-head">
+            <span class="item-tag"><span data-i18n="itemLabel">${dict.itemLabel}</span> #${idx + 1}</span>
+            <button type="button" class="remove-btn" onclick="removeItem(${idx})" data-i18n="removeBtn">${dict.removeBtn}</button>
+          </div>
+          <div class="field-grid">
+            <div class="field-full">
+              <label data-i18n="medLabel">${dict.medLabel}</label>
+              <input type="text" value="${String(item.medicine).replace(/"/g, "&quot;")}" oninput="updateField(${idx}, 'medicine', this.value)" />
+            </div>
+            <div>
+              <label data-i18n="dosageLabel">${dict.dosageLabel}</label>
+              <input type="text" value="${String(item.dosage).replace(/"/g, "&quot;")}" oninput="updateField(${idx}, 'dosage', this.value)" />
+            </div>
+            <div>
+              <label data-i18n="timeLabel">${dict.timeLabel}</label>
+              <input type="time" value="${item.time}" oninput="updateField(${idx}, 'time', this.value)" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateStatus() {
+      const box = document.getElementById("statusMsg");
+      if (!msgState.key) {
+        box.className = "alert";
+        box.textContent = "";
+        return;
+      }
+      box.className = "alert show " + (msgState.type === "ok" ? "alert-ok" : "alert-err");
+      box.textContent = I18N[getLang()][msgState.key] || "";
+    }
+
+    function saveAllReminders() {
+      const valid = extractedItems.filter((it) => it.medicine.trim().length > 0);
+      if (!valid.length) {
+        msgState = { key: "errEmpty", type: "err" };
+        updateStatus();
+        return;
+      }
+      let existing = [];
+      try {
+        existing = JSON.parse(localStorage.getItem("reminders") || "[]");
+        if (!Array.isArray(existing)) existing = [];
+      } catch (e) {
+        existing = [];
+      }
+      const now = Date.now();
+      const added = valid.map((it, i) => ({
+        id: "rx-" + now + "-" + i,
+        medicine: it.medicine.trim(),
+        dosage: it.dosage.trim() || "1 Dose",
+        time: it.time || "08:00",
+        freqKey: "freq_once",
+        taken: false
+      }));
+      localStorage.setItem("reminders", JSON.stringify([...added, ...existing]));
+      msgState = { key: "savedOk", type: "ok" };
+      updateStatus();
+      setTimeout(() => {
+        window.location.href = "reminders.html";
+      }, 900);
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+      setVfStatus(statusKey);
+      setCamError(camErrKey);
+      if (document.getElementById("verifyStage").style.display !== "none") {
+        renderItems();
+      }
+      updateStatus();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+    }
+
+    window.addEventListener("beforeunload", stopStream);
+    document.addEventListener("DOMContentLoaded", function () {
+      applyLang();
+      startCamera();
+    });
+  </script>
+</body>
+</html>
