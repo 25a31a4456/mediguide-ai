@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIGUIDE AI — Profile</title>
+  <style>
+    :root {
+      --primary: #0E7C66;
+      --primary-tint: #E6F4F1;
+      --bg: #F7F9FB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #52606D;
+      --border: #E4E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+      background: #E9EEF2;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 16px 16px 92px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 20px; font-weight: 800; }
+    .lang-pill {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: #FFFFFF; }
+    .profile-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 12px rgba(16, 24, 40, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .p-name { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
+    .p-email { font-size: 13px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+      margin-bottom: 14px;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .lang-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .lang-chip {
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .lang-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 2px;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .menu-link:last-child { border-bottom: none; padding-bottom: 2px; }
+    .menu-link:first-child { padding-top: 2px; }
+    .badge-count {
+      background: var(--primary-tint);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .alert-ok {
+      display: none;
+      background: #DCFCE7;
+      color: #166534;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .alert-ok.show { display: block; }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-danger {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 20;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+    .nav-item.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <h1 data-i18n="heading">My Profile</h1>
+      <div class="lang-pill">
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang-btn="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div id="avatar" class="avatar">G</div>
+      <div>
+        <div id="profileName" class="p-name">Guest User</div>
+        <div id="profileEmail" class="p-email">guest@mediguide.ai</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" data-i18n="langSection">Preferred Language</div>
+      <div class="lang-chips">
+        <button type="button" class="lang-chip" data-lang-chip="en" onclick="setLang('en')">English</button>
+        <button type="button" class="lang-chip" data-lang-chip="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-chip" data-lang-chip="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" data-i18n="accountMenu">Account &amp; Quick Links</div>
+      <div class="menu-list">
+        <a href="medicine-search.html" class="menu-link">
+          <span data-i18n="menuSaved">Saved Medicines</span>
+          <span id="savedCount" class="badge-count">0</span>
+        </a>
+        <a href="reminders.html" class="menu-link">
+          <span data-i18n="menuReminders">My Reminders</span>
+          <span id="remCount" class="badge-count">0</span>
+        </a>
+        <a href="disease-search.html" class="menu-link">
+          <span data-i18n="menuDiseases">Disease Guide</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7B8794" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <a href="chat.html" class="menu-link">
+          <span data-i18n="menuChat">AI Health Chat</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7B8794" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div id="statusMsg" class="alert-ok" role="status"></div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" onclick="clearHistory()" data-i18n="clearBtn">Clear Saved &amp; Chat History</button>
+      <button type="button" class="btn btn-danger" onclick="logout()" data-i18n="logoutBtn">Logout</button>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navHome">Home</span>
+      </a>
+      <a href="medicine-search.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+        <span data-i18n="navMeds">Medicines</span>
+      </a>
+      <a href="chat.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="navChat">AI Chat</span>
+      </a>
+      <a href="reminders.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span data-i18n="navReminders">Reminders</span>
+      </a>
+      <a href="profile.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="navProfile">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        pageTitle: "MEDIGUIDE AI — Profile",
+        heading: "My Profile",
+        guestName: "Guest User",
+        guestEmail: "Not signed in",
+        langSection: "Preferred Language",
+        accountMenu: "Account & Quick Links",
+        menuSaved: "Saved Medicines",
+        menuReminders: "My Reminders",
+        menuDiseases: "Disease Guide",
+        menuChat: "AI Health Chat",
+        clearBtn: "Clear Saved & Chat History",
+        clearedMsg: "Saved medicines and chat history cleared.",
+        logoutBtn: "Logout",
+        navHome: "Home",
+        navMeds: "Medicines",
+        navChat: "AI Chat",
+        navReminders: "Reminders",
+        navProfile: "Profile"
+      },
+      hi: {
+        pageTitle: "MEDIGUIDE AI — प्रोफ़ाइल",
+        heading: "मेरी प्रोफ़ाइल",
+        guestName: "अतिथि उपयोगकर्ता",
+        guestEmail: "साइन इन नहीं है",
+        langSection: "पसंदीदा भाषा",
+        accountMenu: "खाता और त्वरित लिंक",
+        menuSaved: "सहेजी गई दवाइयां",
+        menuReminders: "मेरे रिमाइंडर",
+        menuDiseases: "रोग मार्गदर्शिका",
+        menuChat: "AI स्वास्थ्य चैट",
+        clearBtn: "सहेजी गई दवाइयां और चैट इतिहास साफ़ करें",
+        clearedMsg: "सहेजी गई दवाइयां और चैट इतिहास साफ़ कर दिया गया।",
+        logoutBtn: "लॉग आउट",
+        navHome: "होम",
+        navMeds: "दवाइयां",
+        navChat: "AI चैट",
+        navReminders: "रिमाइंडर",
+        navProfile: "प्रोफ़ाइल"
+      },
+      te: {
+        pageTitle: "MEDIGUIDE AI — ప్రొఫైల్",
+        heading: "నా ప్రొఫైల్",
+        guestName: "అతిథి వినియోగదారు",
+        guestEmail: "సైన్ ఇన్ చేయలేదు",
+        langSection: "ప్రాధాన్య భాష",
+        accountMenu: "ఖాతా & త్వరిత లింకులు",
+        menuSaved: "సేవ్ చేసిన మందులు",
+        menuReminders: "నా రిమైండర్లు",
+        menuDiseases: "వ్యాధి మార్గదర్శి",
+        menuChat: "AI ఆరోగ్య చాట్",
+        clearBtn: "సేవ్ చేసినవి & చాట్ చరిత్రను క్లియర్ చేయండి",
+        clearedMsg: "సేవ్ చేసిన మందులు మరియు చాట్ చరిత్ర క్లియర్ చేయబడ్డాయి.",
+        logoutBtn: "లాగ్ అవుట్",
+        navHome: "హోమ్",
+        navMeds: "మందులు",
+        navChat: "AI చాట్",
+        navReminders: "రిమైండర్లు",
+        navProfile: "ప్రొఫైల్"
+      }
+    };
+
+    let clearedShown = false;
+
+    function getLang() {
+      const saved = localStorage.getItem("lang");
+      return I18N[saved] ? saved : "en";
+    }
+
+    function setLang(code) {
+      if (!I18N[code]) return;
+      localStorage.setItem("lang", code);
+      applyLang();
+    }
+
+    function renderProfile() {
+      const dict = I18N[getLang()];
+      let user = null;
+      try {
+        user = JSON.parse(localStorage.getItem("user") || "null");
+      } catch (e) {
+        user = null;
+      }
+      const displayName = user && user.name ? user.name : dict.guestName;
+      const displayEmail = user && user.email ? user.email : dict.guestEmail;
+      document.getElementById("profileName").textContent = displayName;
+      document.getElementById("profileEmail").textContent = displayEmail;
+
+      const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "U";
+      document.getElementById("avatar").textContent = initials;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem("savedMedicines") || "[]");
+        document.getElementById("savedCount").textContent = Array.isArray(saved) ? saved.length : 0;
+      } catch (e) {
+        document.getElementById("savedCount").textContent = "0";
+      }
+
+      try {
+        const rems = JSON.parse(localStorage.getItem("reminders") || "[]");
+        document.getElementById("remCount").textContent = Array.isArray(rems) ? rems.length : 0;
+      } catch (e) {
+        document.getElementById("remCount").textContent = "0";
+      }
+    }
+
+    function clearHistory() {
+      localStorage.removeItem("savedMedicines");
+      localStorage.removeItem("chatHistory");
+      localStorage.removeItem("selectedMedicineId");
+      localStorage.removeItem("selectedDiseaseId");
+      clearedShown = true;
+      const box = document.getElementById("statusMsg");
+      box.textContent = I18N[getLang()].clearedMsg;
+      box.classList.add("show");
+      renderProfile();
+    }
+
+    function logout() {
+      localStorage.removeItem("user");
+      window.location.href = "welcome.html";
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+      renderProfile();
+      if (clearedShown) {
+        document.getElementById("statusMsg").textContent = dict.clearedMsg;
+      }
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+      document.querySelectorAll("[data-lang-chip]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-chip") === lang);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", applyLang);
+  </script>
+</body>
+</html>
