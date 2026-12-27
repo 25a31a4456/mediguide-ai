@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIGUIDE AI — Disease Search</title>
+  <style>
+    :root {
+      --primary: #0E7C66;
+      --primary-tint: #E6F4F1;
+      --bg: #F7F9FB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #52606D;
+      --border: #E4E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+      background: #E9EEF2;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 16px 16px 90px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .title-group { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      text-decoration: none;
+    }
+    h1 { font-size: 19px; font-weight: 800; }
+    .lang-pill {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: #FFFFFF; }
+    .search-wrap {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .search-wrap:focus-within { border-color: var(--primary); }
+    .search-wrap input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14.5px;
+      background: transparent;
+    }
+    .count-row {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .disease-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid transparent;
+    }
+    .disease-card:hover { border-color: #C6E7DF; }
+    .d-name { font-size: 15.5px; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+    .d-summary { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .empty-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 20;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+    .nav-item.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="title-group">
+        <a href="home.html" class="back-btn" aria-label="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <h1 data-i18n="heading">Diseases &amp; Conditions</h1>
+      </div>
+      <div class="lang-pill">
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang-btn="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7B8794" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" type="text" data-i18n-ph="searchPh" placeholder="Search conditions (e.g. Fever, Diabetes)..." />
+    </div>
+
+    <div class="count-row">
+      <span id="resultCount">6</span> <span data-i18n="resultsLabel">conditions found</span>
+    </div>
+
+    <div id="diseaseList" class="list"></div>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navHome">Home</span>
+      </a>
+      <a href="medicine-search.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+        <span data-i18n="navMeds">Medicines</span>
+      </a>
+      <a href="chat.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="navChat">AI Chat</span>
+      </a>
+      <a href="reminders.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span data-i18n="navReminders">Reminders</span>
+      </a>
+      <a href="profile.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="navProfile">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const DISEASES = ["fever", "diabetes", "hypertension", "asthma", "gastritis", "allergic_rhinitis"];
+
+    const I18N = {
+      en: {
+        pageTitle: "MEDIGUIDE AI — Disease Search",
+        heading: "Diseases & Conditions",
+        searchPh: "Search conditions (e.g. Fever, Diabetes)...",
+        resultsLabel: "conditions found",
+        noResults: "No matching conditions found.",
+        dis_fever_name: "Viral Fever",
+        dis_fever_sum: "Elevated body temperature commonly caused by viral respiratory or seasonal infections.",
+        dis_diabetes_name: "Type 2 Diabetes",
+        dis_diabetes_sum: "Chronic condition affecting how the body regulates and processes blood sugar (glucose).",
+        dis_hypertension_name: "Hypertension (High BP)",
+        dis_hypertension_sum: "Persistent elevated blood pressure against artery walls requiring long-term monitoring.",
+        dis_asthma_name: "Bronchial Asthma",
+        dis_asthma_sum: "Airway inflammation causing wheezing, chest tightness, and shortness of breath.",
+        dis_gastritis_name: "Gastritis & Acid Reflux",
+        dis_gastritis_sum: "Stomach lining irritation or excess acid causing heartburn and upper abdominal discomfort.",
+        dis_allergic_rhinitis_name: "Allergic Rhinitis",
+        dis_allergic_rhinitis_sum: "Nasal allergy triggered by dust, pollen, or pet dander causing sneezing and congestion.",
+        navHome: "Home",
+        navMeds: "Medicines",
+        navChat: "AI Chat",
+        navReminders: "Reminders",
+        navProfile: "Profile"
+      },
+      hi: {
+        pageTitle: "MEDIGUIDE AI — रोग खोजें",
+        heading: "रोग और स्वास्थ्य स्थितियां",
+        searchPh: "रोग खोजें (जैसे बुखार, मधुमेह)...",
+        resultsLabel: "स्थितियां मिलीं",
+        noResults: "कोई मिलती-जुलती स्वास्थ्य स्थिति नहीं मिली।",
+        dis_fever_name: "वायरल बुखार",
+        dis_fever_sum: "वायरल या मौसमी संक्रमण के कारण शरीर के तापमान का बढ़ना।",
+        dis_diabetes_name: "टाइप 2 मधुमेह (Diabetes)",
+        dis_diabetes_sum: "एक दीर्घकालिक स्थिति जो प्रभावित करती है कि शरीर रक्त शर्करा को कैसे नियंत्रित करता है।",
+        dis_hypertension_name: "उच्च रक्तचाप (Hypertension)",
+        dis_hypertension_sum: "धमनियों पर लगातार बढ़ा हुआ रक्तचाप, जिसके लिए नियमित निगरानी आवश्यक होती है।",
+        dis_asthma_name: "ब्रोन्कियल अस्थमा",
+        dis_asthma_sum: "श्वसन मार्ग में सूजन जिससे घरघराहट, सीने में जकड़न और सांस फूलने की समस्या होती है।",
+        dis_gastritis_name: "गैस्ट्राइटिस और एसिडिटी",
+        dis_gastritis_sum: "पेट की परत में जलन या अधिक एसिड बनने से सीने में जलन और पेट में असहजता।",
+        dis_allergic_rhinitis_name: "एलर्जिक राइनाइटिस",
+        dis_allergic_rhinitis_sum: "धूल या परागकण से होने वाली नाक की एलर्जी जिससे छींक और नाक बंद होती है।",
+        navHome: "होम",
+        navMeds: "दवाइयां",
+        navChat: "AI चैट",
+        navReminders: "रिमाइंडर",
+        navProfile: "प्रोफ़ाइल"
+      },
+      te: {
+        pageTitle: "MEDIGUIDE AI — వ్యాధుల శోధన",
+        heading: "వ్యాధులు & పరిస్థితులు",
+        searchPh: "వ్యాధులను వెతకండి (ఉదా. జ్వరం, డయాబెటిస్)...",
+        resultsLabel: "వ్యాధులు కనుగొనబడ్డాయి",
+        noResults: "సరిపోయే ఆరోగ్య సమస్యలు ఏవీ కనుగొనబడలేదు.",
+        dis_fever_name: "వైరల్ జ్వరం",
+        dis_fever_sum: "వైరల్ లేదా సీజనల్ ఇన్ఫెక్షన్ల వల్ల శరీర ఉష్ణోగ్రత పెరగడం.",
+        dis_diabetes_name: "టైప్ 2 డయాబెటిస్",
+        dis_diabetes_sum: "శరీరం రక్తంలో చక్కెరను నియంత్రించే విధానాన్ని ప్రభావితం చేసే దీర్ఘకాలిక పరిస్థితి.",
+        dis_hypertension_name: "అధిక రక్తపోటు (Hypertension)",
+        dis_hypertension_sum: "రక్తనాళాలపై నిరంతరం అధిక ఒత్తిడి ఉండటం, దీనికి క్రమమైన పర్యవేక్షణ అవసరం.",
+        dis_asthma_name: "బ్రోన్కియల్ ఆస్తమా",
+        dis_asthma_sum: "శ్వాసనాళాల వాపు వల్ల గురక, ఛాతీ బిగుతు మరియు శ్వాస ఆడకపోవడం.",
+        dis_gastritis_name: "గ్యాస్ట్రిటిస్ & ఎసిడిటీ",
+        dis_gastritis_sum: "కడుపు లోపలి పొరలో మంట లేదా అధిక ఆమ్లం వల్ల గుండెల్లో మంట మరియు అసౌకర్యం.",
+        dis_allergic_rhinitis_name: "అలెర్జిక్ రైనైటిస్",
+        dis_allergic_rhinitis_sum: "దుమ్ము లేదా పుప్పొడి వల్ల వచ్చే ముక్కు అలెర్జీ, దీనివల్ల తుమ్ములు మరియు ముక్కు దిబ్బడ కలుగుతాయి.",
+        navHome: "హోమ్",
+        navMeds: "మందులు",
+        navChat: "AI చాట్",
+        navReminders: "రిమైండర్లు",
+        navProfile: "ప్రొఫైల్"
+      }
+    };
+
+    function getLang() {
+      const saved = localStorage.getItem("lang");
+      return I18N[saved] ? saved : "en";
+    }
+
+    function setLang(code) {
+      if (!I18N[code]) return;
+      localStorage.setItem("lang", code);
+      applyLang();
+    }
+
+    function selectDisease(id) {
+      localStorage.setItem("selectedDiseaseId", id);
+    }
+
+    function renderList() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = DISEASES.filter((id) => {
+        if (!q) return true;
+        const fields = [
+          I18N.en["dis_" + id + "_name"],
+          I18N.en["dis_" + id + "_sum"],
+          dict["dis_" + id + "_name"],
+          dict["dis_" + id + "_sum"]
+        ];
+        return fields.some((f) => f.toLowerCase().includes(q));
+      });
+
+      document.getElementById("resultCount").textContent = filtered.length;
+      const el = document.getElementById("diseaseList");
+      if (!filtered.length) {
+        el.innerHTML = `<div class="empty-card" data-i18n="noResults">${dict.noResults}</div>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map((id) => {
+        const nKey = "dis_" + id + "_name";
+        const sKey = "dis_" + id + "_sum";
+        return `
+          <a class="disease-card" href="disease-detail.html?id=${id}" onclick="selectDisease('${id}')">
+            <div>
+              <div class="d-name" data-i18n="${nKey}">${dict[nKey]}</div>
+              <div class="d-summary" data-i18n="${sKey}">${dict[sKey]}</div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7B8794" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        `;
+      }).join("");
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+      renderList();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-ph");
+        if (dict[key] !== undefined) el.placeholder = dict[key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderList);
+    document.addEventListener("DOMContentLoaded", applyLang);
+  </script>
+</body>
+</html>
