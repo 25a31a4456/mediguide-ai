@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIGUIDE AI — Disease Details</title>
+  <style>
+    :root {
+      --primary: #0E7C66;
+      --primary-tint: #E6F4F1;
+      --bg: #F7F9FB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #52606D;
+      --border: #E4E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+      background: #E9EEF2;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 16px 16px 32px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+    .title-group { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .page-label { font-size: 16px; font-weight: 800; }
+    .lang-pill {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: #FFFFFF; }
+    .hero-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 12px rgba(16, 24, 40, 0.06);
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 21px; font-weight: 800; margin-bottom: 6px; color: var(--primary); }
+    .summary { font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .info-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 15px 16px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.05);
+      margin-bottom: 12px;
+    }
+    .info-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .info-text { font-size: 14px; line-height: 1.55; color: var(--text); }
+    .doctor-card {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+    }
+    .doctor-card .info-label { color: #B91C1C; }
+    .rel-meds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .med-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--primary-tint);
+      color: var(--primary);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .disclaimer {
+      background: #F1F5F9;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="title-group">
+        <a href="disease-search.html" class="back-btn" aria-label="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <span class="page-label" data-i18n="pageHeading">Condition Guide</span>
+      </div>
+      <div class="lang-pill">
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang-btn="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <h1 id="disName"></h1>
+      <p id="disSum" class="summary"></p>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label" data-i18n="symptomsLabel">Common Symptoms</div>
+      <p id="disSym" class="info-text"></p>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label" data-i18n="causesLabel">Common Causes</div>
+      <p id="disCause" class="info-text"></p>
+    </div>
+
+    <div class="info-card doctor-card">
+      <div class="info-label" data-i18n="doctorLabel">When to See a Doctor</div>
+      <p id="disDoc" class="info-text"></p>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label" data-i18n="relMedsLabel">Related Medicines</div>
+      <div id="relMeds" class="rel-meds"></div>
+    </div>
+
+    <div class="disclaimer" data-i18n="disclaimer">
+      Medical Disclaimer: This guide is for general awareness only and is not a diagnosis. Always seek advice from a qualified healthcare professional.
+    </div>
+  </div>
+
+  <script>
+    const DISEASE_REL_MEDS = {
+      fever: ["paracetamol", "ibuprofen"],
+      diabetes: ["metformin"],
+      hypertension: ["paracetamol"],
+      asthma: ["salbutamol", "cetirizine"],
+      gastritis: ["omeprazole"],
+      allergic_rhinitis: ["cetirizine"]
+    };
+
+    const I18N = {
+      en: {
+        pageTitle: "MEDIGUIDE AI — Condition Guide",
+        pageHeading: "Condition Guide",
+        symptomsLabel: "Common Symptoms",
+        causesLabel: "Common Causes",
+        doctorLabel: "When to See a Doctor",
+        relMedsLabel: "Related Medicines",
+        disclaimer: "Medical Disclaimer: This guide is for general awareness only and is not a diagnosis. Always seek advice from a qualified healthcare professional.",
+
+        med_paracetamol: "Dolo 650 (Paracetamol)",
+        med_ibuprofen: "Brufen 400 (Ibuprofen)",
+        med_metformin: "Glycomet 500 (Metformin)",
+        med_salbutamol: "Asthalin (Salbutamol)",
+        med_cetirizine: "Cetzine 10 (Cetirizine)",
+        med_omeprazole: "Omez 20 (Omeprazole)",
+
+        fever_name: "Viral Fever",
+        fever_sum: "Elevated body temperature above 100.4°F (38°C), commonly part of the body's immune response to infection.",
+        fever_sym: "Chills, sweating, headache, body aches, fatigue, and mild loss of appetite.",
+        fever_cause: "Seasonal viral infections, upper respiratory viruses, or mild bacterial illnesses.",
+        fever_doc: "Seek medical care if fever exceeds 103°F (39.4°C), lasts more than 3 days, or comes with severe headache, rash, or breathing trouble.",
+
+        diabetes_name: "Type 2 Diabetes",
+        diabetes_sum: "A metabolic condition in which blood glucose remains elevated due to insulin resistance or reduced insulin production.",
+        diabetes_sym: "Increased thirst, frequent urination, unexplained fatigue, slow-healing cuts, and blurred vision.",
+        diabetes_cause: "Genetic predisposition, sedentary lifestyle, excess weight, and insulin resistance.",
+        diabetes_doc: "Consult a doctor for regular HbA1c checks, medication adjustment, or urgent care for dizziness, confusion, or very high sugar.",
+
+        hypertension_name: "Hypertension (High BP)",
+        hypertension_sum: "Persistently high blood pressure (140/90 mmHg or higher) that strains blood vessels and the heart.",
+        hypertension_sym: "Often has no symptoms; occasionally morning headaches, dizziness, or mild shortness of breath.",
+        hypertension_cause: "High salt intake, stress, family history, kidney conditions, and lack of physical activity.",
+        hypertension_doc: "Seek urgent care if BP exceeds 180/120 mmHg or is accompanied by chest pain, numbness, or vision changes.",
+
+        asthma_name: "Bronchial Asthma",
+        asthma_sum: "Chronic inflammatory condition of the airways making them narrow, swollen, and sensitive to triggers.",
+        asthma_sym: "Wheezing, whistling sound when exhaling, chest tightness, nighttime cough, and breathlessness.",
+        asthma_cause: "Allergens (dust mites, pollen), cold air, smoke, respiratory infections, or exercise.",
+        asthma_doc: "Seek emergency help if your rescue inhaler does not relieve breathlessness or speaking in full sentences becomes difficult.",
+
+        gastritis_name: "Gastritis & Acid Reflux",
+        gastritis_sum: "Inflammation of the stomach lining or backward flow of stomach acid into the food pipe.",
+        gastritis_sym: "Burning sensation in the chest or upper stomach, bloating, sour burps, and nausea.",
+        gastritis_cause: "Spicy or fatty meals, irregular meal timings, frequent NSAID painkillers, or H. pylori infection.",
+        gastritis_doc: "See a doctor if pain lasts over a week, or urgently if you notice black stools, persistent vomiting, or trouble swallowing.",
+
+        allergic_rhinitis_name: "Allergic Rhinitis",
+        allergic_rhinitis_sum: "An immune reaction in the nasal passages triggered by harmless airborne allergens.",
+        allergic_rhinitis_sym: "Repeated sneezing, clear runny nose, itchy or watery eyes, and nasal congestion.",
+        allergic_rhinitis_cause: "House dust, seasonal pollen, mold spores, or pet dander.",
+        allergic_rhinitis_doc: "Consult a doctor if symptoms disturb sleep, trigger wheezing, or do not improve with OTC antihistamines."
+      },
+      hi: {
+        pageTitle: "MEDIGUIDE AI — रोग मार्गदर्शिका",
+        pageHeading: "रोग मार्गदर्शिका",
+        symptomsLabel: "सामान्य लक्षण",
+        causesLabel: "सामान्य कारण",
+        doctorLabel: "डॉक्टर को कब दिखाएं",
+        relMedsLabel: "संबंधित दवाइयां",
+        disclaimer: "चिकित्सीय अस्वीकरण: यह जानकारी केवल सामान्य जागरूकता के लिए है, निदान नहीं। हमेशा किसी योग्य डॉक्टर से सलाह लें।",
+
+        med_paracetamol: "डोलो 650 (पैरासिटामोल)",
+        med_ibuprofen: "ब्रूफेन 400 (इबुप्रोफेन)",
+        med_metformin: "ग्लाइकोमेट 500 (मेटफॉर्मिन)",
+        med_salbutamol: "एस्थालिन (साल्बुटामोल)",
+        med_cetirizine: "सेटज़िन 10 (सेटिरिज़िन)",
+        med_omeprazole: "ओमेज़ 20 (ओमेप्राज़ोल)",
+
+        fever_name: "वायरल बुखार",
+        fever_sum: "शरीर का तापमान 100.4°F (38°C) से ऊपर बढ़ना, जो आमतौर पर संक्रमण के विरुद्ध शरीर की प्रतिक्रिया होती है।",
+        fever_sym: "ठंड लगना, पसीना आना, सिरदर्द, शरीर में दर्द, थकान और भूख में कमी।",
+        fever_cause: "मौसमी वायरल संक्रमण, श्वसन तंत्र के वायरस या हल्का जीवाणु संक्रमण।",
+        fever_doc: "यदि बुखार 103°F से ऊपर जाए, 3 दिन से अधिक रहे, या तेज सिरदर्द, दाने या सांस लेने में तकलीफ हो तो डॉक्टर को दिखाएं।",
+
+        diabetes_name: "टाइप 2 मधुमेह (Diabetes)",
+        diabetes_sum: "एक चयापचय स्थिति जिसमें इंसुलिन प्रतिरोध के कारण रक्त में शर्करा का स्तर बढ़ा रहता है।",
+        diabetes_sym: "अधिक प्यास लगना, बार-बार पेशाब आना, थकान, घाव देर से भरना और धुंधली दृष्टि।",
+        diabetes_cause: "आनुवंशिक कारण, शारीरिक गतिविधि की कमी, अधिक वजन और इंसुलिन प्रतिरोध।",
+        diabetes_doc: "नियमित HbA1c जांच, दवा समायोजन, या चक्कर व अत्यधिक शुगर होने पर तुरंत डॉक्टर से मिलें।",
+
+        hypertension_name: "उच्च रक्तचाप (Hypertension)",
+        hypertension_sum: "लगातार बढ़ा हुआ रक्तचाप (140/90 mmHg या अधिक) जो हृदय और रक्त वाहिकाओं पर दबाव डालता है।",
+        hypertension_sym: "अक्सर कोई लक्षण नहीं दिखते; कभी-कभी सुबह सिरदर्द, चक्कर या हल्की सांस फूलना।",
+        hypertension_cause: "अधिक नमक का सेवन, तनाव, पारिवारिक इतिहास और कम व्यायाम।",
+        hypertension_doc: "यदि बीपी 180/120 mmHg से अधिक हो या सीने में दर्द, सुन्नता या दृष्टि में बदलाव हो तो तुरंत आपातकालीन मदद लें।",
+
+        asthma_name: "ब्रोन्कियल अस्थमा",
+        asthma_sum: "वायुमार्ग की दीर्घकालिक सूजन जिससे श्वास नली संकरी और संवेदनशील हो जाती है।",
+        asthma_sym: "सांस लेते समय घरघराहट, सीने में जकड़न, रात में खांसी और सांस फूलना।",
+        asthma_cause: "धूल, परागकण, धुआं, ठंडी हवा या श्वसन संक्रमण।",
+        asthma_doc: "यदि इनहेलर से सांस लेने में राहत न मिले या पूरे वाक्य बोलना कठिन हो तो तुरंत आपातकालीन सहायता लें।",
+
+        gastritis_name: "गैस्ट्राइटिस और एसिडिटी",
+        gastritis_sum: "पेट की परत में सूजन या पेट के एसिड का भोजन नली में वापस आना।",
+        gastritis_sym: "सीने या ऊपरी पेट में जलन, पेट फूलना, खट्टी डकारें और मतली।",
+        gastritis_cause: "अधिक मसालेदार या तला भोजन, अनियमित भोजन, दर्द निवारक दवाओं का अधिक उपयोग या एच. पाइलोरी संक्रमण।",
+        gastritis_doc: "यदि दर्द एक सप्ताह से अधिक रहे, या काला मल, लगातार उल्टी या निगलने में कठिनाई हो तो डॉक्टर से मिलें।",
+
+        allergic_rhinitis_name: "एलर्जिक राइनाइटिस",
+        allergic_rhinitis_sum: "हवा में मौजूद एलर्जी कारकों के प्रति नाक की झिल्ली की संवेदनशील प्रतिक्रिया।",
+        allergic_rhinitis_sym: "बार-बार छींक आना, पानी जैसी नाक बहना, आंखों में खुजली और नाक बंद होना।",
+        allergic_rhinitis_cause: "घर की धूल, मौसमी परागकण, फफूंदी या पालतू जानवरों की रूसी।",
+        allergic_rhinitis_doc: "यदि लक्षण नींद में बाधा डालें, घरघराहट पैदा करें या ओटीसी दवाओं से ठीक न हों तो डॉक्टर को दिखाएं।"
+      },
+      te: {
+        pageTitle: "MEDIGUIDE AI — వ్యాధి మార్గదర్శి",
+        pageHeading: "వ్యాధి మార్గదర్శి",
+        symptomsLabel: "సాధారణ లక్షణాలు",
+        causesLabel: "సాధారణ కారణాలు",
+        doctorLabel: "డాక్టర్‌ను ఎప్పుడు కలవాలి",
+        relMedsLabel: "సంబంధిత మందులు",
+        disclaimer: "వైద్య నిరాకరణ: ఈ సమాచారం సాధారణ అవగాహన కోసం మాత్రమే, రోగనిర్ధారణ కాదు. ఎల్లప్పుడూ అర్హత కలిగిన డాక్టర్ సలహా తీసుకోండి.",
+
+        med_paracetamol: "డోలో 650 (పారాసెటమాల్)",
+        med_ibuprofen: "బ్రూఫెన్ 400 (ఇబుప్రోఫెన్)",
+        med_metformin: "గ్లైకోమెట్ 500 (మెట్‌ఫార్మిన్)",
+        med_salbutamol: "ఆస్తాలిన్ (సాల్బుటమాల్)",
+        med_cetirizine: "సెట్జైన్ 10 (సెటిరిజిన్)",
+        med_omeprazole: "ఒమెజ్ 20 (ఒమెప్రజోల్)",
+
+        fever_name: "వైరల్ జ్వరం",
+        fever_sum: "శరీర ఉష్ణోగ్రత 100.4°F (38°C) కంటే ఎక్కువగా పెరగడం, ఇది ఇన్ఫెక్షన్‌కు శరీర రోగనిరోధక ప్రతిస్పందన.",
+        fever_sym: "చలి, చెమటలు, తలనొప్పి, ఒళ్ళు నొప్పులు, అలసట మరియు ఆకలి తగ్గడం.",
+        fever_cause: "సీజనల్ వైరల్ ఇన్ఫెక్షన్లు, శ్వాసకోశ వైరస్‌లు లేదా స్వల్ప బాక్టీరియా ఇన్ఫెక్షన్లు.",
+        fever_doc: "జ్వరం 103°F దాటినా, 3 రోజులకు మించి ఉన్నా, లేదా తీవ్రమైన తలనొప్పి, దద్దుర్లు, శ్వాస ఇబ్బంది ఉంటే డాక్టర్‌ను కలవండి.",
+
+        diabetes_name: "టైప్ 2 డయాబెటిస్",
+        diabetes_sum: "ఇన్సులిన్ నిరోధకత వల్ల రక్తంలో గ్లూకోజ్ స్థాయి ఎక్కువగా ఉండే జీవక్రియ పరిస్థితి.",
+        diabetes_sym: "అధిక దాహం, తరచుగా మూత్రవిసర్జన, అలసట, గాయాలు నెమ్మదిగా మానడం మరియు మసకబారిన చూపు.",
+        diabetes_cause: "వంశపారంపర్య కారణాలు, శారీరక శ్రమ లేకపోవడం, అధిక బరువు మరియు ఇన్సులిన్ నిరోధకత.",
+        diabetes_doc: "క్రమమైన HbA1c పరీక్షల కోసం, మందుల మార్పుల కోసం లేదా తలతిరగడం, అధిక చక్కెర ఉన్నప్పుడు డాక్టర్‌ను సంప్రదించండి.",
+
+        hypertension_name: "అధిక రక్తపోటు (Hypertension)",
+        hypertension_sum: "రక్తనాళాలు మరియు గుండెపై ఒత్తిడి తెచ్చే నిరంతర అధిక రక్తపోటు (140/90 mmHg లేదా అంతకంటే ఎక్కువ).",
+        hypertension_sym: "చాలాసార్లు లక్షణాలు కనిపించవు; అప్పుడప్పుడు ఉదయం తలనొప్పి, తలతిరగడం లేదా స్వల్ప ఆయాసం.",
+        hypertension_cause: "అధిక ఉప్పు తీసుకోవడం, ఒత్తిడి, కుటుంబ చరిత్ర మరియు వ్యాయామం లేకపోవడం.",
+        hypertension_doc: "బీపీ 180/120 mmHg దాటినా లేదా ఛాతీ నొప్పి, తిమ్మిరి, చూపు మార్పులు ఉన్నా వెంటనే అత్యవసర వైద్యం పొందండి.",
+
+        asthma_name: "బ్రోన్కియల్ ఆస్తమా",
+        asthma_sum: "శ్వాసనాళాలు వాపు చెంది సన్నగా మారే దీర్ఘకాలిక శ్వాసకోశ సమస్య.",
+        asthma_sym: "శ్వాస తీసుకునేటప్పుడు గురక శబ్దం, ఛాతీ బిగుతు, రాత్రిపూట దగ్గు మరియు శ్వాస ఆడకపోవడం.",
+        asthma_cause: "దుమ్ము, పుప్పొడి, పొగ, చల్లని గాలి లేదా శ్వాసకోశ ఇన్ఫెక్షన్లు.",
+        asthma_doc: "ఇన్‌హేలర్ వాడినా శ్వాస మెరుగుపడకపోతే లేదా పూర్తి వాక్యాలు మాట్లాడటం కష్టమైతే అత్యవసర సహాయం తీసుకోండి.",
+
+        gastritis_name: "గ్యాస్ట్రిటిస్ & ఎసిడిటీ",
+        gastritis_sum: "కడుపు పొరలో వాపు లేదా కడుపులోని ఆమ్లం అన్నవాహికలోకి పైకి రావడం.",
+        gastritis_sym: "ఛాతీలో లేదా పై కడుపులో మంట, ఉబ్బరం, పుల్లని తేనుపులు మరియు వికారం.",
+        gastritis_cause: "కారం లేదా నూనె పదార్థాలు, సమయానికి భోజనం చేయకపోవడం, నొప్పి మాత్రల అధిక వాడకం.",
+        gastritis_doc: "నొప్పి వారానికి మించి ఉన్నా, లేదా నల్లని మలం, వాంతులు, మింగడంలో ఇబ్బంది ఉంటే డాక్టర్‌ను కలవండి.",
+
+        allergic_rhinitis_name: "అలెర్జిక్ రైనైటిస్",
+        allergic_rhinitis_sum: "గాలిలోని అలెర్జీ కారకాలకు ముక్కు మార్గాలు సున్నితంగా స్పందించడం.",
+        allergic_rhinitis_sym: "తరచుగా తుమ్ములు, నీళ్లలా ముక్కు కారడం, కళ్లలో దురద మరియు ముక్కు దిబ్బడ.",
+        allergic_rhinitis_cause: "ఇంటి దుమ్ము, సీజనల్ పుప్పొడి, బూజు లేదా పెంపుడు జంతువుల వెంట్రుకలు.",
+        allergic_rhinitis_doc: "లక్షణాలు నిద్రకు భంగం కలిగిస్తే, గురక వస్తే లేదా OTC మందులతో తగ్గకపోతే డాక్టర్‌ను సంప్రదించండి."
+      }
+    };
+
+    let currentDiseaseId = "fever";
+
+    function getLang() {
+      const saved = localStorage.getItem("lang");
+      return I18N[saved] ? saved : "en";
+    }
+
+    function setLang(code) {
+      if (!I18N[code]) return;
+      localStorage.setItem("lang", code);
+      applyLang();
+    }
+
+    function renderDisease() {
+      const dict = I18N[getLang()];
+      const setField = (elId, key) => {
+        const el = document.getElementById(elId);
+        el.setAttribute("data-i18n", key);
+        el.textContent = dict[key];
+      };
+      setField("disName", currentDiseaseId + "_name");
+      setField("disSum", currentDiseaseId + "_sum");
+      setField("disSym", currentDiseaseId + "_sym");
+      setField("disCause", currentDiseaseId + "_cause");
+      setField("disDoc", currentDiseaseId + "_doc");
+
+      const meds = DISEASE_REL_MEDS[currentDiseaseId] || ["paracetamol"];
+      document.getElementById("relMeds").innerHTML = meds.map((mid) => {
+        const key = "med_" + mid;
+        return `<a class="med-chip" href="medicine-detail.html?id=${mid}" onclick="localStorage.setItem('selectedMedicineId','${mid}')" data-i18n="${key}">${dict[key]}</a>`;
+      }).join("");
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+      renderDisease();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id") || localStorage.getItem("selectedDiseaseId") || "fever";
+      currentDiseaseId = DISEASE_REL_MEDS[id] ? id : "fever";
+      localStorage.setItem("selectedDiseaseId", currentDiseaseId);
+      applyLang();
+    });
+  </script>
+</body>
+</html>
