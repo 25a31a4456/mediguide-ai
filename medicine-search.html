@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIGUIDE AI — Medicine Search</title>
+  <style>
+    :root {
+      --primary: #0E7C66;
+      --primary-tint: #E6F4F1;
+      --bg: #F7F9FB;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #52606D;
+      --border: #E4E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+      background: #E9EEF2;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 16px 16px 90px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      text-decoration: none;
+    }
+    h1 {
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .lang-pill {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .search-wrap {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+    }
+    .search-wrap:focus-within { border-color: var(--primary); }
+    .search-wrap input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14.5px;
+      color: var(--text);
+      background: transparent;
+    }
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .count-row {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .med-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .med-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.06);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .med-card:hover { border-color: #C6E7DF; }
+    .med-brand {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .med-generic {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .med-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #F0F4F8;
+      color: #334E68;
+    }
+    .form-injection {
+      background: #F3E8FF;
+      color: #6B21A8;
+    }
+    .cat-chip {
+      background: #F1F5F9;
+      color: #475569;
+    }
+    .status-otc {
+      background: #E6F4F1;
+      color: #0E7C66;
+    }
+    .status-rx {
+      background: #EEF2FF;
+      color: #3730A3;
+    }
+    .status-caution {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .empty-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      box-shadow: 0 2px 10px rgba(16, 24, 40, 0.05);
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 20;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+    .nav-item.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="title-group">
+        <a href="home.html" class="back-btn" aria-label="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <h1 data-i18n="heading">Medicines &amp; Injections</h1>
+      </div>
+      <div class="lang-pill">
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" onclick="setLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang-btn="te" onclick="setLang('te')">తెలుగు</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7B8794" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" type="text" data-i18n-ph="searchPh" placeholder="Search medicines, injections, class, or status..." />
+    </div>
+
+    <div class="filter-row">
+      <button type="button" class="filter-chip active" data-filter="all" onclick="setFilter('all')" data-i18n="filter_all">All (42)</button>
+      <button type="button" class="filter-chip" data-filter="oral" onclick="setFilter('oral')" data-i18n="filter_oral">Tablets &amp; Capsules</button>
+      <button type="button" class="filter-chip" data-filter="injection" onclick="setFilter('injection')" data-i18n="filter_inj">Injections (17)</button>
+      <button type="button" class="filter-chip" data-filter="other" onclick="setFilter('other')" data-i18n="filter_other">Inhaler &amp; Liquid</button>
+    </div>
+
+    <div class="count-row">
+      <span id="resultCount">42</span> <span data-i18n="resultsLabel">medicines &amp; injections found</span>
+    </div>
+
+    <div id="medList" class="med-list"></div>
+
+    <nav class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navHome">Home</span>
+      </a>
+      <a href="medicine-search.html" class="nav-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+        <span data-i18n="navMeds">Medicines</span>
+      </a>
+      <a href="chat.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="navChat">AI Chat</span>
+      </a>
+      <a href="reminders.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span data-i18n="navReminders">Reminders</span>
+      </a>
+      <a href="profile.html" class="nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="navProfile">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const MEDICINES = [
+      { id: "paracetamol", group: "oral", formKey: "form_tablet", statusType: "otc", statusKey: "status_otc", catKey: "cat_pain" },
+      { id: "ibuprofen", group: "oral", formKey: "form_tablet", statusType: "caution", statusKey: "status_caution", catKey: "cat_pain" },
+      { id: "aspirin", group: "oral", formKey: "form_tablet", statusType: "caution", statusKey: "status_caution", catKey: "cat_cardio" },
+      { id: "diclofenac_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_pain" },
+      { id: "tramadol_inj", group: "injection", formKey: "form_injection", statusType: "caution", statusKey: "status_caution", catKey: "cat_pain" },
+
+      { id: "azithromycin", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "amoxicillin", group: "oral", formKey: "form_capsule", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "augmentin", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "ciprofloxacin", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "doxycycline", group: "oral", formKey: "form_capsule", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "metronidazole", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "ceftriaxone_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "piperacillin_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "vancomycin_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "meropenem_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_antibiotic" },
+      { id: "fluconazole", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_antifungal" },
+      { id: "acyclovir", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_antiviral" },
+
+      { id: "metformin", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_diabetes" },
+      { id: "glimepiride", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_diabetes" },
+      { id: "insulin_regular_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_diabetes" },
+      { id: "insulin_glargine_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_diabetes" },
+      { id: "levothyroxine", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_endocrine" },
+
+      { id: "amlodipine", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_cardio" },
+      { id: "losartan", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_cardio" },
+      { id: "atorvastatin", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_cardio" },
+      { id: "clopidogrel", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_cardio" },
+      { id: "furosemide_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_cardio" },
+      { id: "heparin_inj", group: "injection", formKey: "form_injection", statusType: "caution", statusKey: "status_caution", catKey: "cat_cardio" },
+      { id: "enoxaparin_inj", group: "injection", formKey: "form_injection", statusType: "caution", statusKey: "status_caution", catKey: "cat_cardio" },
+
+      { id: "salbutamol", group: "other", formKey: "form_inhaler", statusType: "rx", statusKey: "status_rx", catKey: "cat_resp" },
+      { id: "budesonide", group: "other", formKey: "form_inhaler", statusType: "rx", statusKey: "status_rx", catKey: "cat_resp" },
+      { id: "cetirizine", group: "oral", formKey: "form_tablet", statusType: "otc", statusKey: "status_otc", catKey: "cat_allergy" },
+      { id: "montelukast", group: "oral", formKey: "form_tablet", statusType: "rx", statusKey: "status_rx", catKey: "cat_resp" },
+
+      { id: "omeprazole", group: "oral", formKey: "form_capsule", statusType: "otc", statusKey: "status_otc", catKey: "cat_gi" },
+      { id: "pantoprazole_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_gi" },
+      { id: "ondansetron_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_gi" },
+      { id: "ors", group: "other", formKey: "form_solution", statusType: "otc", statusKey: "status_otc", catKey: "cat_gi" },
+
+      { id: "epinephrine_inj", group: "injection", formKey: "form_injection", statusType: "caution", statusKey: "status_caution", catKey: "cat_emergency" },
+      { id: "dexamethasone_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_steroid" },
+      { id: "tetanus_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_vaccine" },
+      { id: "vitamin_b12_inj", group: "injection", formKey: "form_injection", statusType: "rx", statusKey: "status_rx", catKey: "cat_vitamin" },
+      { id: "vitamin_d3", group: "oral", formKey: "form_capsule", statusType: "otc", statusKey: "status_otc", catKey: "cat_vitamin" }
+    ];
+
+    const I18N = {
+      en: {
+        pageTitle: "MEDIGUIDE AI — Medicines & Injections",
+        heading: "Medicines & Injections",
+        searchPh: "Search medicines, injections, class, or status...",
+        filter_all: "All (42)",
+        filter_oral: "Tablets & Capsules",
+        filter_inj: "Injections (17)",
+        filter_other: "Inhaler & Liquid",
+        resultsLabel: "medicines & injections found",
+        noResults: "No matching medicines or injections found. Try another keyword.",
+        form_tablet: "Tablet",
+        form_capsule: "Capsule",
+        form_inhaler: "Inhaler",
+        form_injection: "Injection",
+        form_solution: "Oral Solution",
+        status_otc: "OTC",
+        status_rx: "Prescription",
+        status_caution: "Caution",
+        cat_pain: "Pain & Fever",
+        cat_antibiotic: "Antibiotic",
+        cat_antifungal: "Antifungal",
+        cat_antiviral: "Antiviral",
+        cat_diabetes: "Diabetes",
+        cat_endocrine: "Thyroid",
+        cat_cardio: "Heart & BP",
+        cat_resp: "Respiratory",
+        cat_allergy: "Allergy",
+        cat_gi: "Stomach & GI",
+        cat_emergency: "Emergency",
+        cat_steroid: "Corticosteroid",
+        cat_vaccine: "Vaccine",
+        cat_vitamin: "Vitamin",
+
+        med_paracetamol_brand: "Dolo 650 / Tylenol",
+        med_paracetamol_generic: "Paracetamol (Acetaminophen)",
+        med_ibuprofen_brand: "Brufen 400 / Advil",
+        med_ibuprofen_generic: "Ibuprofen",
+        med_aspirin_brand: "Ecosprin 75 / Aspirin",
+        med_aspirin_generic: "Acetylsalicylic Acid",
+        med_diclofenac_inj_brand: "Voveran / Voltaren Injection",
+        med_diclofenac_inj_generic: "Diclofenac Sodium IM/IV",
+        med_tramadol_inj_brand: "Contramal / Ultram Injection",
+        med_tramadol_inj_generic: "Tramadol Hydrochloride",
+
+        med_azithromycin_brand: "Azithral 500 / Zithromax",
+        med_azithromycin_generic: "Azithromycin",
+        med_amoxicillin_brand: "Mox 500 / Amoxil",
+        med_amoxicillin_generic: "Amoxicillin",
+        med_augmentin_brand: "Augmentin 625 Duo",
+        med_augmentin_generic: "Amoxicillin + Clavulanic Acid",
+        med_ciprofloxacin_brand: "Ciplox 500 / Cipro",
+        med_ciprofloxacin_generic: "Ciprofloxacin",
+        med_doxycycline_brand: "Doxy-1 / Vibramycin",
+        med_doxycycline_generic: "Doxycycline",
+        med_metronidazole_brand: "Flagyl 400",
+        med_metronidazole_generic: "Metronidazole",
+        med_ceftriaxone_inj_brand: "Monocef 1g / Rocephin Injection",
+        med_ceftriaxone_inj_generic: "Ceftriaxone Sodium IV/IM",
+        med_piperacillin_inj_brand: "Tazact / Zosyn 4.5g Injection",
+        med_piperacillin_inj_generic: "Piperacillin + Tazobactam IV",
+        med_vancomycin_inj_brand: "Vancocin 500mg Injection",
+        med_vancomycin_inj_generic: "Vancomycin Hydrochloride IV",
+        med_meropenem_inj_brand: "Meronem 1g Injection",
+        med_meropenem_inj_generic: "Meropenem IV",
+        med_fluconazole_brand: "Forcan 150 / Diflucan",
+        med_fluconazole_generic: "Fluconazole",
+        med_acyclovir_brand: "Zovirax 400 / Acivir",
+        med_acyclovir_generic: "Acyclovir",
+
+        med_metformin_brand: "Glycomet 500 / Glucophage",
+        med_metformin_generic: "Metformin Hydrochloride",
+        med_glimepiride_brand: "Amaryl 2mg",
+        med_glimepiride_generic: "Glimepiride",
+        med_insulin_regular_inj_brand: "Actrapid / Humulin R Injection",
+        med_insulin_regular_inj_generic: "Regular Human Insulin",
+        med_insulin_glargine_inj_brand: "Lantus SoloStar Injection",
+        med_insulin_glargine_inj_generic: "Insulin Glargine",
+        med_levothyroxine_brand: "Thyronorm 50 / Synthroid",
+        med_levothyroxine_generic: "Levothyroxine Sodium",
+
+        med_amlodipine_brand: "Amlong 5 / Norvasc",
+        med_amlodipine_generic: "Amlodipine Besylate",
+        med_losartan_brand: "Losar 50 / Cozaar",
+        med_losartan_generic: "Losartan Potassium",
+        med_atorvastatin_brand: "Atorva 20 / Lipitor",
+        med_atorvastatin_generic: "Atorvastatin",
+        med_clopidogrel_brand: "Clopilet 75 / Plavix",
+        med_clopidogrel_generic: "Clopidogrel Bisulfate",
+        med_furosemide_inj_brand: "Lasix 20mg Injection",
+        med_furosemide_inj_generic: "Furosemide IV/IM",
+        med_heparin_inj_brand: "Heparin 5000 IU Injection",
+        med_heparin_inj_generic: "Heparin Sodium IV/SC",
+        med_enoxaparin_inj_brand: "Clexane 40mg / Lovenox Injection",
+        med_enoxaparin_inj_generic: "Enoxaparin Sodium SC",
+
+        med_salbutamol_brand: "Asthalin / Ventolin",
+        med_salbutamol_generic: "Salbutamol (Albuterol)",
+        med_budesonide_brand: "Budecort 200 / Pulmicort",
+        med_budesonide_generic: "Budesonide",
+        med_cetirizine_brand: "Cetzine 10 / Zyrtec",
+        med_cetirizine_generic: "Cetirizine",
+        med_montelukast_brand: "Montair 10 / Singulair",
+        med_montelukast_generic: "Montelukast Sodium",
+
+        med_omeprazole_brand: "Omez 20 / Prilosec",
+        med_omeprazole_generic: "Omeprazole",
+        med_pantoprazole_inj_brand: "Pan 40 / Protonix IV Injection",
+        med_pantoprazole_inj_generic: "Pantoprazole Sodium IV",
+        med_ondansetron_inj_brand: "Emeset / Zofran Injection",
+        med_ondansetron_inj_generic: "Ondansetron IV/IM",
+        med_ors_brand: "Electral ORS",
+        med_ors_generic: "Oral Rehydration Salts",
+
+        med_epinephrine_inj_brand: "Adrenaline / EpiPen Injection",
+        med_epinephrine_inj_generic: "Epinephrine 1mg/mL",
+        med_dexamethasone_inj_brand: "Dexona / Decadron Injection",
+        med_dexamethasone_inj_generic: "Dexamethasone Sodium Phosphate",
+        med_tetanus_inj_brand: "TT Vaccine Injection",
+        med_tetanus_inj_generic: "Tetanus Toxoid Adsorbed IM",
+        med_vitamin_b12_inj_brand: "Neurobion / Methylcobalamin Injection",
+        med_vitamin_b12_inj_generic: "Vitamin B12 (Cyanocobalamin)",
+        med_vitamin_d3_brand: "D-Rise 60K / Vitamin D3",
+        med_vitamin_d3_generic: "Cholecalciferol 60,000 IU",
+
+        navHome: "Home",
+        navMeds: "Medicines",
+        navChat: "AI Chat",
+        navReminders: "Reminders",
+        navProfile: "Profile"
+      },
+      hi: {
+        pageTitle: "MEDIGUIDE AI — दवाइयां और इंजेक्शन",
+        heading: "दवाइयां और इंजेक्शन",
+        searchPh: "दवा, इंजेक्शन, श्रेणी या स्थिति से खोजें...",
+        filter_all: "सभी (42)",
+        filter_oral: "टैबलेट और कैप्सूल",
+        filter_inj: "इंजेक्शन (17)",
+        filter_other: "इनहेलर और तरल",
+        resultsLabel: "दवाइयां और इंजेक्शन मिले",
+        noResults: "कोई मिलती-जुलती दवा या इंजेक्शन नहीं मिला।",
+        form_tablet: "टैबलेट",
+        form_capsule: "कैप्सूल",
+        form_inhaler: "इनहेलर",
+        form_injection: "इंजेक्शन",
+        form_solution: "ओरल घोल",
+        status_otc: "ओटीसी (बिना पर्चे)",
+        status_rx: "प्रिस्क्रिप्शन आवश्यक",
+        status_caution: "सावधानी",
+        cat_pain: "दर्द और बुखार",
+        cat_antibiotic: "एंटीबायोटिक",
+        cat_antifungal: "एंटीफंगल",
+        cat_antiviral: "एंटीवायरल",
+        cat_diabetes: "मधुमेह",
+        cat_endocrine: "थायरॉयड",
+        cat_cardio: "हृदय और बीपी",
+        cat_resp: "श्वसन",
+        cat_allergy: "एलर्जी",
+        cat_gi: "पेट और पाचन",
+        cat_emergency: "आपातकालीन",
+        cat_steroid: "स्टेरॉयड",
+        cat_vaccine: "टीका (वैक्सीन)",
+        cat_vitamin: "विटामिन",
+
+        med_paracetamol_brand: "डोलो 650 (Dolo 650)",
+        med_paracetamol_generic: "पैरासिटामोल",
+        med_ibuprofen_brand: "ब्रूफेन 400 (Brufen 400)",
+        med_ibuprofen_generic: "इबुप्रोफेन",
+        med_aspirin_brand: "इकोस्प्रिन 75 / एस्पिरिन",
+        med_aspirin_generic: "एसिटाइलसैलिसिलिक एसिड",
+        med_diclofenac_inj_brand: "वोवेरान इंजेक्शन (Voveran)",
+        med_diclofenac_inj_generic: "डाइक्लोफेनाक सोडियम इंजेक्शन",
+        med_tramadol_inj_brand: "कॉन्ट्रामल इंजेक्शन (Tramadol)",
+        med_tramadol_inj_generic: "ट्रामाडोल हाइड्रोक्लोराइड",
+
+        med_azithromycin_brand: "एज़िथ्रल 500 (Azithral 500)",
+        med_azithromycin_generic: "एज़िथ्रोमाइसिन",
+        med_amoxicillin_brand: "मॉक्स 500 (Mox 500)",
+        med_amoxicillin_generic: "एमोक्सिसिलिन",
+        med_augmentin_brand: "ऑगमेंटिन 625 (Augmentin)",
+        med_augmentin_generic: "एमोक्सिसिलिन + क्लैवुलैनिक एसिड",
+        med_ciprofloxacin_brand: "सिप्लॉक्स 500 (Ciplox 500)",
+        med_ciprofloxacin_generic: "सिप्रोफ्लॉक्सासिन",
+        med_doxycycline_brand: "डॉक्सी-1 (Doxycycline)",
+        med_doxycycline_generic: "डॉक्सीसाइक्लिन",
+        med_metronidazole_brand: "फ्लैजिल 400 (Flagyl)",
+        med_metronidazole_generic: "मेट्रोनिडाज़ोल",
+        med_ceftriaxone_inj_brand: "मोनोसेफ 1g इंजेक्शन (Monocef)",
+        med_ceftriaxone_inj_generic: "सेफ्ट्रियाक्सोन सोडियम IV/IM",
+        med_piperacillin_inj_brand: "टाज़ाक्ट 4.5g इंजेक्शन (Tazact)",
+        med_piperacillin_inj_generic: "पाइपेरासिलिन + टैज़ोबैक्टम IV",
+        med_vancomycin_inj_brand: "वैंकोसिन 500mg इंजेक्शन",
+        med_vancomycin_inj_generic: "वैंकोमाइसिन हाइड्रोक्लोराइड IV",
+        med_meropenem_inj_brand: "मेरोनेम 1g इंजेक्शन (Meronem)",
+        med_meropenem_inj_generic: "मेरोपेनेम IV",
+        med_fluconazole_brand: "फोरकैन 150 (Fluconazole)",
+        med_fluconazole_generic: "फ्लुकोनाज़ोल",
+        med_acyclovir_brand: "ज़ोविराक्स 400 (Acyclovir)",
+        med_acyclovir_generic: "एसाइक्लोविर",
+
+        med_metformin_brand: "ग्लाइकोमेट 500 (Glycomet 500)",
+        med_metformin_generic: "मेटफॉर्मिन हाइड्रोक्लोराइड",
+        med_glimepiride_brand: "अमारिल 2mg (Amaryl)",
+        med_glimepiride_generic: "ग्लिमेपिराइड",
+        med_insulin_regular_inj_brand: "एक्ट्रापिड / ह्यूमुलिन आर इंजेक्शन",
+        med_insulin_regular_inj_generic: "रेगुलर ह्यूमन इंसुलिन",
+        med_insulin_glargine_inj_brand: "लैंटस इंजेक्शन (Lantus)",
+        med_insulin_glargine_inj_generic: "इंसुलिन ग्लार्जीन",
+        med_levothyroxine_brand: "थायरोनॉर्म 50 (Thyronorm)",
+        med_levothyroxine_generic: "लेवोथायरोक्सिन सोडियम",
+
+        med_amlodipine_brand: "एमलोंग 5 (Amlong 5)",
+        med_amlodipine_generic: "एम्लोडिपिन बेसिलेट",
+        med_losartan_brand: "लोसार 50 (Losar 50)",
+        med_losartan_generic: "लोसार्टन पोटेशियम",
+        med_atorvastatin_brand: "एटोर्वा 20 (Atorva 20)",
+        med_atorvastatin_generic: "एटोरवास्टैटिन",
+        med_clopidogrel_brand: "क्लोपिलेट 75 (Clopilet)",
+        med_clopidogrel_generic: "क्लोपिडोग्रेल",
+        med_furosemide_inj_brand: "लैसिक्स इंजेक्शन (Lasix)",
+        med_furosemide_inj_generic: "फ्यूरोसेमाइड IV/IM",
+        med_heparin_inj_brand: "हेपरिन 5000 IU इंजेक्शन",
+        med_heparin_inj_generic: "हेपरिन सोडियम IV/SC",
+        med_enoxaparin_inj_brand: "क्लेक्सेन 40mg इंजेक्शन (Clexane)",
+        med_enoxaparin_inj_generic: "एनॉक्सापारिन सोडियम SC",
+
+        med_salbutamol_brand: "एस्थालिन (Asthalin)",
+        med_salbutamol_generic: "साल्बुटामोल",
+        med_budesonide_brand: "बुडेकॉर्ट 200 (Budecort)",
+        med_budesonide_generic: "बुडसोनाइड",
+        med_cetirizine_brand: "सेटज़िन 10 (Cetzine 10)",
+        med_cetirizine_generic: "सेटिरिज़िन",
+        med_montelukast_brand: "मोंटायर 10 (Montair 10)",
+        med_montelukast_generic: "मोंटेलुकास्ट सोडियम",
+
+        med_omeprazole_brand: "ओमेज़ 20 (Omez 20)",
+        med_omeprazole_generic: "ओमेप्राज़ोल",
+        med_pantoprazole_inj_brand: "पैन 40 IV इंजेक्शन (Pantoprazole)",
+        med_pantoprazole_inj_generic: "पैंटोप्राज़ोल सोडियम IV",
+        med_ondansetron_inj_brand: "एमेसेट इंजेक्शन (Emeset)",
+        med_ondansetron_inj_generic: "ऑन्डेनसेट्रॉन IV/IM",
+        med_ors_brand: "इलेक्ट्रल ORS",
+        med_ors_generic: "ओरल रिहाइड्रेशन सॉल्ट्स",
+
+        med_epinephrine_inj_brand: "एड्रेनालिन / एपिपेन इंजेक्शन",
+        med_epinephrine_inj_generic: "एपिनेफ्रिन 1mg/mL",
+        med_dexamethasone_inj_brand: "डेक्सोना इंजेक्शन (Dexona)",
+        med_dexamethasone_inj_generic: "डेक्सामेथासोन सोडियम फॉस्फेट",
+        med_tetanus_inj_brand: "टेटनस वैक्सीन (TT इंजेक्शन)",
+        med_tetanus_inj_generic: "टेटनस टॉक्सॉइड IM",
+        med_vitamin_b12_inj_brand: "न्यूरोबियन / B12 इंजेक्शन",
+        med_vitamin_b12_inj_generic: "विटामिन B12 (साइनोकोबालामिन)",
+        med_vitamin_d3_brand: "डी-राइज 60K (Vitamin D3)",
+        med_vitamin_d3_generic: "कोलेकैल्सिफेरॉल 60,000 IU",
+
+        navHome: "होम",
+        navMeds: "दवाइयां",
+        navChat: "AI चैट",
+        navReminders: "रिमाइंडर",
+        navProfile: "प्रोफ़ाइल"
+      },
+      te: {
+        pageTitle: "MEDIGUIDE AI — మందులు & ఇంజెక్షన్లు",
+        heading: "మందులు & ఇంజెక్షన్లు",
+        searchPh: "మందులు, ఇంజెక్షన్లు, వర్గం ద్వారా వెతకండి...",
+        filter_all: "అన్నీ (42)",
+        filter_oral: "టాబ్లెట్లు & క్యాప్సూల్స్",
+        filter_inj: "ఇంజెక్షన్లు (17)",
+        filter_other: "ఇన్‌హేలర్ & ద్రవం",
+        resultsLabel: "మందులు & ఇంజెక్షన్లు దొరికాయి",
+        noResults: "సరిపోయే మందులు లేదా ఇంజెక్షన్లు ఏవీ దొరకలేదు.",
+        form_tablet: "టాబ్లెట్",
+        form_capsule: "క్యాప్సూల్",
+        form_inhaler: "ఇన్‌హేలర్",
+        form_injection: "ఇంజెక్షన్",
+        form_solution: "ఓరల్ ద్రావణం",
+        status_otc: "OTC (ప్రిస్క్రిప్షన్ అవసరం లేదు)",
+        status_rx: "ప్రిస్క్రిప్షన్ అవసరం",
+        status_caution: "జాగ్రత్త",
+        cat_pain: "నొప్పి & జ్వరం",
+        cat_antibiotic: "యాంటీబయాటిక్",
+        cat_antifungal: "యాంటీఫంగల్",
+        cat_antiviral: "యాంటీవైరల్",
+        cat_diabetes: "డయాబెటిస్",
+        cat_endocrine: "థైరాయిడ్",
+        cat_cardio: "గుండె & బీపీ",
+        cat_resp: "శ్వాసకోశ",
+        cat_allergy: "అలెర్జీ",
+        cat_gi: "కడుపు & జీర్ణక్రియ",
+        cat_emergency: "అత్యవసర",
+        cat_steroid: "స్టెరాయిడ్",
+        cat_vaccine: "టీకా (వ్యాక్సిన్)",
+        cat_vitamin: "విటమిన్",
+
+        med_paracetamol_brand: "డోలో 650 (Dolo 650)",
+        med_paracetamol_generic: "పారాసెటమాల్",
+        med_ibuprofen_brand: "బ్రూఫెన్ 400 (Brufen 400)",
+        med_ibuprofen_generic: "ఇబుప్రోఫెన్",
+        med_aspirin_brand: "ఎకోస్ప్రిన్ 75 / ఆస్పిరిన్",
+        med_aspirin_generic: "ఎసిటైల్‌సాలిసిలిక్ యాసిడ్",
+        med_diclofenac_inj_brand: "వోవెరాన్ ఇంజెక్షన్ (Voveran)",
+        med_diclofenac_inj_generic: "డైక్లోఫెనాక్ సోడియం IM/IV",
+        med_tramadol_inj_brand: "కాంట్రామల్ ఇంజెక్షన్ (Tramadol)",
+        med_tramadol_inj_generic: "ట్రమాడోల్ హైడ్రోక్లోరైడ్",
+
+        med_azithromycin_brand: "అజిత్రల్ 500 (Azithral 500)",
+        med_azithromycin_generic: "అజిత్రోమైసిన్",
+        med_amoxicillin_brand: "మాక్స్ 500 (Mox 500)",
+        med_amoxicillin_generic: "అమోక్సిసిలిన్",
+        med_augmentin_brand: "ఆగ్మెంటిన్ 625 (Augmentin)",
+        med_augmentin_generic: "అమోక్సిసిలిన్ + క్లావులానిక్ యాసిడ్",
+        med_ciprofloxacin_brand: "సిప్లాక్స్ 500 (Ciplox 500)",
+        med_ciprofloxacin_generic: "సిప్రోఫ్లోక్సాసిన్",
+        med_doxycycline_brand: "డాక్సీ-1 (Doxycycline)",
+        med_doxycycline_generic: "డాక్సీసైక్లిన్",
+        med_metronidazole_brand: "ఫ్లాజిల్ 400 (Flagyl)",
+        med_metronidazole_generic: "మెట్రోనిడజోల్",
+        med_ceftriaxone_inj_brand: "మోనోసెఫ్ 1g ఇంజెక్షన్ (Monocef)",
+        med_ceftriaxone_inj_generic: "సెఫ్ట్రియాక్సోన్ సోడియం IV/IM",
+        med_piperacillin_inj_brand: "టాజాక్ట్ 4.5g ఇంజెక్షన్ (Tazact)",
+        med_piperacillin_inj_generic: "పైపెరాసిలిన్ + టాజోబాక్టమ్ IV",
+        med_vancomycin_inj_brand: "వాంకోసిన్ 500mg ఇంజెక్షన్",
+        med_vancomycin_inj_generic: "వాంకోమైసిన్ హైడ్రోక్లోరైడ్ IV",
+        med_meropenem_inj_brand: "మెరోనెమ్ 1g ఇంజెక్షన్ (Meronem)",
+        med_meropenem_inj_generic: "మెరోపెనెమ్ IV",
+        med_fluconazole_brand: "ఫోర్కాన్ 150 (Fluconazole)",
+        med_fluconazole_generic: "ఫ్లుకోనజోల్",
+        med_acyclovir_brand: "జోవిరాక్స్ 400 (Acyclovir)",
+        med_acyclovir_generic: "ఎసైక్లోవిర్",
+
+        med_metformin_brand: "గ్లైకోమెట్ 500 (Glycomet 500)",
+        med_metformin_generic: "మెట్‌ఫార్మిన్ హైడ్రోక్లోరైడ్",
+        med_glimepiride_brand: "అమరిల్ 2mg (Amaryl)",
+        med_glimepiride_generic: "గ్లిమెపిరైడ్",
+        med_insulin_regular_inj_brand: "యాక్ట్రాపిడ్ / హ్యుములిన్ R ఇంజెక్షన్",
+        med_insulin_regular_inj_generic: "రెగ్యులర్ హ్యూమన్ ఇన్సులిన్",
+        med_insulin_glargine_inj_brand: "లాంటస్ ఇంజెక్షన్ (Lantus)",
+        med_insulin_glargine_inj_generic: "ఇన్సులిన్ గ్లార్జిన్",
+        med_levothyroxine_brand: "థైరోనార్మ్ 50 (Thyronorm)",
+        med_levothyroxine_generic: "లెవోథైరాక్సిన్ సోడియం",
+
+        med_amlodipine_brand: "ఆమ్లాంగ్ 5 (Amlong 5)",
+        med_amlodipine_generic: "ఆమ్లోడిపిన్ బెసిలేట్",
+        med_losartan_brand: "లోసార్ 50 (Losar 50)",
+        med_losartan_generic: "లోసార్టన్ పొటాషియం",
+        med_atorvastatin_brand: "అటోర్వా 20 (Atorva 20)",
+        med_atorvastatin_generic: "అటోర్వాస్టాటిన్",
+        med_clopidogrel_brand: "క్లోపిలెట్ 75 (Clopilet)",
+        med_clopidogrel_generic: "క్లోపిడోగ్రెల్",
+        med_furosemide_inj_brand: "లాసిక్స్ ఇంజెక్షన్ (Lasix)",
+        med_furosemide_inj_generic: "ఫ్యూరోసెమైడ్ IV/IM",
+        med_heparin_inj_brand: "హెపారిన్ 5000 IU ఇంజెక్షన్",
+        med_heparin_inj_generic: "హెపారిన్ సోడియం IV/SC",
+        med_enoxaparin_inj_brand: "క్లెక్సేన్ 40mg ఇంజెక్షన్ (Clexane)",
+        med_enoxaparin_inj_generic: "ఎనోక్సాపరిన్ సోడియం SC",
+
+        med_salbutamol_brand: "ఆస్తాలిన్ (Asthalin)",
+        med_salbutamol_generic: "సాల్బుటమాల్",
+        med_budesonide_brand: "బుడెకార్ట్ 200 (Budecort)",
+        med_budesonide_generic: "బుడెసోనైడ్",
+        med_cetirizine_brand: "సెట్జైన్ 10 (Cetzine 10)",
+        med_cetirizine_generic: "సెటిరిజిన్",
+        med_montelukast_brand: "మోంటెయిర్ 10 (Montair 10)",
+        med_montelukast_generic: "మోంటెలుకాస్ట్ సోడియం",
+
+        med_omeprazole_brand: "ఒమెజ్ 20 (Omez 20)",
+        med_omeprazole_generic: "ఒమెప్రజోల్",
+        med_pantoprazole_inj_brand: "పాన్ 40 IV ఇంజెక్షన్ (Pantoprazole)",
+        med_pantoprazole_inj_generic: "పాంటోప్రజోల్ సోడియం IV",
+        med_ondansetron_inj_brand: "ఎమెసెట్ ఇంజెక్షన్ (Emeset)",
+        med_ondansetron_inj_generic: "ఒండాన్సెట్రాన్ IV/IM",
+        med_ors_brand: "ఎలెక్ట్రాల్ ORS",
+        med_ors_generic: "ఓరల్ రీహైడ్రేషన్ సాల్ట్స్",
+
+        med_epinephrine_inj_brand: "అడ్రినలిన్ / ఎపిపెన్ ఇంజెక్షన్",
+        med_epinephrine_inj_generic: "ఎపినెఫ్రిన్ 1mg/mL",
+        med_dexamethasone_inj_brand: "డెక్సోనా ఇంజెక్షన్ (Dexona)",
+        med_dexamethasone_inj_generic: "డెక్సామెథాసోన్ సోడియం ఫాస్ఫేట్",
+        med_tetanus_inj_brand: "టెటనస్ వ్యాక్సిన్ (TT ఇంజెక్షన్)",
+        med_tetanus_inj_generic: "టెటనస్ టాక్సాయిడ్ IM",
+        med_vitamin_b12_inj_brand: "న్యూరోబియాన్ / B12 ఇంజెక్షన్",
+        med_vitamin_b12_inj_generic: "విటమిన్ B12 (సయనోకోబాలమిన్)",
+        med_vitamin_d3_brand: "డి-రైజ్ 60K (Vitamin D3)",
+        med_vitamin_d3_generic: "కొలెకాల్సిఫెరాల్ 60,000 IU",
+
+        navHome: "హోమ్",
+        navMeds: "మందులు",
+        navChat: "AI చాట్",
+        navReminders: "రిమైండర్లు",
+        navProfile: "ప్రొఫైల్"
+      }
+    };
+
+    let activeFilter = "all";
+
+    function getLang() {
+      const saved = localStorage.getItem("lang");
+      return I18N[saved] ? saved : "en";
+    }
+
+    function setLang(code) {
+      if (!I18N[code]) return;
+      localStorage.setItem("lang", code);
+      applyLang();
+    }
+
+    function setFilter(group) {
+      activeFilter = group;
+      document.querySelectorAll(".filter-chip").forEach((chip) => {
+        chip.classList.toggle("active", chip.getAttribute("data-filter") === group);
+      });
+      renderList();
+    }
+
+    function openMedicine(id) {
+      localStorage.setItem("selectedMedicineId", id);
+    }
+
+    function renderList() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = MEDICINES.filter((m) => {
+        if (activeFilter !== "all" && m.group !== activeFilter) return false;
+        if (!q) return true;
+        const fields = [
+          I18N.en["med_" + m.id + "_brand"],
+          I18N.en["med_" + m.id + "_generic"],
+          I18N.en[m.formKey],
+          I18N.en[m.statusKey],
+          I18N.en[m.catKey],
+          dict["med_" + m.id + "_brand"],
+          dict["med_" + m.id + "_generic"],
+          dict[m.formKey],
+          dict[m.statusKey],
+          dict[m.catKey]
+        ];
+        return fields.some((f) => f.toLowerCase().includes(q));
+      });
+
+      document.getElementById("resultCount").textContent = filtered.length;
+      const listEl = document.getElementById("medList");
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-card" data-i18n="noResults">${dict.noResults}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((m) => {
+        const bKey = "med_" + m.id + "_brand";
+        const gKey = "med_" + m.id + "_generic";
+        const statusCls = "status-" + m.statusType;
+        const formCls = m.formKey === "form_injection" ? "form-injection" : "";
+        return `
+          <a class="med-card" href="medicine-detail.html?id=${m.id}" onclick="openMedicine('${m.id}')">
+            <div>
+              <div class="med-brand" data-i18n="${bKey}">${dict[bKey]}</div>
+              <div class="med-generic" data-i18n="${gKey}">${dict[gKey]}</div>
+              <div class="med-meta">
+                <span class="chip ${formCls}" data-i18n="${m.formKey}">${dict[m.formKey]}</span>
+                <span class="chip cat-chip" data-i18n="${m.catKey}">${dict[m.catKey]}</span>
+                <span class="chip ${statusCls}" data-i18n="${m.statusKey}">${dict[m.statusKey]}</span>
+              </div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7B8794" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+        `;
+      }).join("");
+    }
+
+    function applyLang() {
+      const lang = getLang();
+      const dict = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+      renderList();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-ph");
+        if (dict[key] !== undefined) el.placeholder = dict[key];
+      });
+      document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderList);
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("q");
+      if (q) document.getElementById("searchInput").value = q;
+      applyLang();
+    });
+  </script>
+</body>
+</html>
